@@ -84,6 +84,8 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 分割模型尚未接入：`frontend/` 内的识别结果为演示数据。
 
+训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)。
+
 ## 声明
 
 本项目输出仅供教学与科研辅助，**不替代专业岩矿鉴定**，不用于矿产勘探或工程决策。
