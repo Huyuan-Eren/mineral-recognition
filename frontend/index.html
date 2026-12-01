@@ -82,6 +82,10 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
 .kb-status{font-family:var(--mono);font-size:10px;color:var(--muted);margin:-4px 0 10px;letter-spacing:.04em}
 .kb-status.ok{color:var(--teal)}
 .kb-status.off{color:var(--gold)}
+.quality-banner{margin:0 0 12px;padding:8px 10px;border:1px solid rgba(192,154,62,.5);background:rgba(192,154,62,.10);color:#7a5c14;font-size:12px;line-height:1.5}
+.quality-banner[hidden]{display:none}
+.field.real .overlay{display:none}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
 .fine{margin-top:26px;font-size:11px;line-height:1.7;color:var(--muted)}
 .fine a{color:var(--muted)}
 
@@ -176,10 +180,11 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
     </section>
 
     <section class="report">
-      <p class="eyebrow">鉴定记录 · 演示数据</p>
-      <h1 class="rock">长石石英砂岩<span class="conf">0.73</span></h1>
+      <p class="eyebrow">鉴定记录 · <span id="sourceTag">演示数据</span></p>
+      <p class="quality-banner" id="qualityBanner" hidden></p>
+      <h1 class="rock"><span id="rockName">长石石英砂岩</span><span class="conf" id="rockConf">0.73</span></h1>
       <p class="trace-label">定名依据</p>
-      <div class="trace">
+      <div class="trace" id="trace">
         <code>quartz 0.42 ≥ 0.40</code>
         <code>feldspar 0.31 ∈ [0.10, 0.50]</code>
       </div>
@@ -217,32 +222,25 @@ const DATA = {
   ]
 };
 
-document.getElementById("mini").innerHTML = DATA.minerals.map(m =>
-  `<i style="width:${m.ratio*100}%;background:${m.color}"></i>`).join("");
+let knowledgeBook = null;
+let realMode = false;
 
-document.getElementById("cum").innerHTML = DATA.minerals.map(m =>
-  `<i style="width:${m.ratio*100}%;background:${m.color}"></i>`).join("");
+function renderComposition(items) {
+  const rows = items.filter(m => m.ratio > 0);
+  const segments = rows.map(m =>
+    `<i style="width:${m.ratio * 100}%;background:${m.color}"></i>`).join("");
+  document.getElementById("mini").innerHTML = segments;
+  document.getElementById("cum").innerHTML = segments;
+  document.getElementById("ledger").innerHTML = rows.map(m => `
+    <div class="ledger-item">
+      <div class="swatch" style="background:${m.color}"></div>
+      <div class="pct">${(m.ratio * 100).toFixed(0)}<em>%</em></div>
+      <div class="zh">${m.zh}</div>
+      <div class="en">${m.en}</div>
+    </div>`).join("");
+}
 
-document.getElementById("ledger").innerHTML = DATA.minerals.map(m => `
-  <div class="ledger-item">
-    <div class="swatch" style="background:${m.color}"></div>
-    <div class="pct">${(m.ratio*100).toFixed(0)}<em>%</em></div>
-    <div class="zh">${m.zh}</div>
-    <div class="en">${m.en}</div>
-  </div>`).join("");
-
-const kbStatus = document.getElementById("kbStatus");
-
-function renderCards(book) {
-  const items = DATA.minerals.slice(0, 4).map(m => {
-    const remote = book && book[m.key];
-    if (!remote) return m;
-    return {
-      zh: remote.name_zh, en: remote.name_en.toUpperCase(), formula: remote.formula,
-      hardness: remote.hardness, cleavage: remote.cleavage,
-      luster: remote.luster, optical: remote.optical
-    };
-  });
+function renderCards(items) {
   document.getElementById("cards").innerHTML = items.map(m => `
     <article class="card">
       <div class="card-name">${m.zh}<span>${m.en}</span></div>
@@ -256,23 +254,105 @@ function renderCards(book) {
     </article>`).join("");
 }
 
+function renderRock(name, confidence, trace) {
+  document.getElementById("rockName").textContent = name;
+  document.getElementById("rockConf").textContent =
+    confidence === null || confidence === undefined ? "" : Number(confidence).toFixed(2);
+  document.getElementById("trace").innerHTML = (trace || [])
+    .map(line => `<code>${line}</code>`).join("");
+}
+
+function showQuality(warnings) {
+  const banner = document.getElementById("qualityBanner");
+  if (!warnings || warnings.length === 0) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  banner.textContent = "图像质量提示：" + warnings.join("；");
+}
+
+function demoCardItems() {
+  return DATA.minerals.slice(0, 4).map(m => {
+    const remote = knowledgeBook && knowledgeBook[m.key];
+    if (!remote) return m;
+    return {
+      zh: remote.name_zh, en: remote.name_en.toUpperCase(), formula: remote.formula,
+      hardness: remote.hardness, cleavage: remote.cleavage,
+      luster: remote.luster, optical: remote.optical
+    };
+  });
+}
+
+function applyDemo() {
+  realMode = false;
+  renderComposition(DATA.minerals);
+  renderCards(demoCardItems());
+  renderRock("长石石英砂岩", 0.73, ["quartz 0.42 ≥ 0.40", "feldspar 0.31 ∈ [0.10, 0.50]"]);
+  document.getElementById("fieldImg").src = "assets/img/ppl-quartz.jpg";
+  document.getElementById("polTag").textContent = "PPL";
+  const fieldElement = document.getElementById("field");
+  fieldElement.classList.remove("real", "view-orig", "view-mask");
+  fieldElement.classList.add("view-overlay");
+  document.getElementById("sourceTag").textContent = "演示数据";
+  showQuality([]);
+  document.querySelectorAll(".pol").forEach(btn => {
+    btn.disabled = false;
+    btn.classList.toggle("on", btn.dataset.pol === "ppl");
+  });
+  document.querySelectorAll(".view").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.view === "overlay");
+  });
+}
+
+function applyPrediction(data) {
+  const byKey = Object.fromEntries((data.minerals || []).map(m => [m.key, m]));
+  const items = (data.segments || []).filter(s => s.ratio > 0).map(s => {
+    const card = byKey[s.class];
+    return {
+      zh: card ? card.name_zh : s.class,
+      en: (card ? card.name_en : s.class).toUpperCase(),
+      ratio: s.ratio,
+      color: s.color
+    };
+  });
+  renderComposition(items);
+  renderCards((data.minerals || []).map(m => ({
+    zh: m.name_zh, en: m.name_en.toUpperCase(), formula: m.formula,
+    hardness: m.hardness, cleavage: m.cleavage, luster: m.luster, optical: m.optical
+  })));
+  const rock = data.rock;
+  renderRock(
+    rock ? rock.name : "仅矿物含量（未达定名条件）",
+    rock ? rock.confidence : null,
+    rock ? rock.rule_trace : []
+  );
+  if (data.overlay_url) {
+    document.getElementById("fieldImg").src = data.overlay_url;
+    document.getElementById("field").classList.add("real");
+  }
+  document.querySelectorAll(".pol").forEach(btn => { btn.disabled = true; });
+  document.getElementById("sourceTag").textContent = "接口结果";
+  showQuality([]);
+  realMode = true;
+}
+
+const kbStatus = document.getElementById("kbStatus");
+
 async function loadKnowledge() {
-  renderCards(null);
   try {
     const response = await fetch("/api/minerals");
     if (!response.ok) throw new Error("bad status " + response.status);
     const entries = await response.json();
-    const byKey = Object.fromEntries(entries.map(item => [item.key, item]));
-    renderCards(byKey);
+    knowledgeBook = Object.fromEntries(entries.map(item => [item.key, item]));
     kbStatus.textContent = `知识库 · 接口已加载 ${entries.length} 条条目`;
     kbStatus.classList.add("ok");
+    if (!realMode) renderCards(demoCardItems());
   } catch (error) {
     kbStatus.textContent = "知识库 · 接口不可用，使用内置演示数据";
     kbStatus.classList.add("off");
   }
 }
-
-loadKnowledge();
 
 const field = document.getElementById("field");
 const fieldImg = document.getElementById("fieldImg");
@@ -293,20 +373,51 @@ document.querySelectorAll(".view").forEach(btn => btn.addEventListener("click", 
   field.classList.add("view-" + btn.dataset.view);
 }));
 
-function analyze(label) {
+async function analyze(blob) {
   status.textContent = "分析中…";
   field.style.filter = "blur(3px)";
-  setTimeout(() => {
+  try {
+    const form = new FormData();
+    form.append("image", blob, "upload.png");
+    const response = await fetch("/api/predict", { method: "POST", body: form });
+    let data = null;
+    try {
+      data = await response.json();
+    } catch (error) {
+      data = null;
+    }
+    if (response.status === 503) {
+      status.textContent = "模型未加载 · 展示演示结果";
+      applyDemo();
+      return;
+    }
+    if (!response.ok || !data) {
+      status.textContent = "接口错误 · 展示演示结果";
+      applyDemo();
+      return;
+    }
+    if (!data.quality || !data.quality.ok) {
+      const warnings = (data.quality && data.quality.warnings) || [];
+      applyDemo();
+      document.getElementById("sourceTag").textContent = "演示数据 · 质检未通过";
+      showQuality(warnings);
+      status.textContent = "质检未通过 · 请重拍";
+      return;
+    }
+    applyPrediction(data);
+    status.textContent = "分析完成 · 接口结果";
+  } catch (error) {
+    status.textContent = "接口不可用 · 展示演示结果";
+    applyDemo();
+  } finally {
     field.style.filter = "";
-    status.textContent = "分析完成 · 演示数据（" + label + "）";
-  }, 850);
+  }
 }
 
 document.getElementById("file").addEventListener("change", (event) => {
   const file = event.target.files[0];
   if (!file) return;
-  fieldImg.src = URL.createObjectURL(file);
-  analyze("上传");
+  analyze(file);
 });
 
 const video = document.getElementById("video");
@@ -327,12 +438,16 @@ shutter.addEventListener("click", () => {
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
   canvas.getContext("2d").drawImage(video, 0, 0);
-  fieldImg.src = canvas.toDataURL("image/png");
-  video.srcObject.getTracks().forEach(track => track.stop());
-  video.hidden = true;
-  shutter.hidden = true;
-  analyze("拍照");
+  canvas.toBlob((blob) => {
+    if (blob) analyze(blob);
+    video.srcObject.getTracks().forEach(track => track.stop());
+    video.hidden = true;
+    shutter.hidden = true;
+  }, "image/png");
 });
+
+applyDemo();
+loadKnowledge();
 </script>
 </body>
 </html>

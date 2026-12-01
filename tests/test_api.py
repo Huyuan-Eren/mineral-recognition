@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.app.config import RESULTS_DIR
 from backend.app.domain import SegmentationResult
 from backend.app.main import app
 from backend.app.services.minerals import DEFAULT_MINERALS_PATH, MineralBook
@@ -72,6 +73,24 @@ def test_predict_success(client):
     assert data["segments"][0]["ratio"] == pytest.approx(1.0)
     assert data["rock"]["name"] == "石英岩（推测）"
     assert data["overlay_url"].startswith("/static/results/")
+    filename = data["overlay_url"].rsplit("/", 1)[-1]
+    assert (RESULTS_DIR / filename).is_file()
+
+
+def test_predict_filters_background(client, monkeypatch):
+    monkeypatch.setattr(
+        app.state, "segmenter", StubSegmenter(["background", "quartz", "feldspar"])
+    )
+    rng = np.random.default_rng(3)
+    image = rng.integers(0, 256, (300, 300, 3), dtype=np.uint8)
+    response = client.post(
+        "/api/predict", files={"image": ("a.png", make_png(image), "image/png")}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    classes = [segment["class"] for segment in data["segments"]]
+    assert "background" not in classes
+    assert classes == ["quartz", "feldspar"]
 
 
 def test_predict_rejects_blurred_image(client):

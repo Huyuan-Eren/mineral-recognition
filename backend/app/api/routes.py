@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request, UploadFile
 from backend.app.config import RESULTS_DIR
 from backend.app.schemas import RatiosRequest
 from backend.app.services.abundance import compute_abundance
-from backend.app.services.overlay import PALETTE_BGR, render_overlay
+from backend.app.services.overlay import PALETTE_BGR, imwrite_u, render_overlay
 from backend.app.services.quality import check_quality
 from backend.app.services.rock_naming import classify_rock
 
@@ -51,7 +51,14 @@ async def predict(request: Request, image: UploadFile) -> dict:
 
     segments = []
     minerals = []
+    background_index = (
+        result.class_names.index("background")
+        if "background" in result.class_names
+        else None
+    )
     for index, name in enumerate(result.class_names):
+        if index == background_index:
+            continue
         color = PALETTE_BGR[index % len(PALETTE_BGR)]
         segments.append(
             {
@@ -67,9 +74,9 @@ async def predict(request: Request, image: UploadFile) -> dict:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     file_id = uuid.uuid4().hex
     filename = f"{file_id}_overlay.png"
-    cv2.imwrite(
-        str(RESULTS_DIR / filename),
-        render_overlay(img, mask, PALETTE_BGR),
+    imwrite_u(
+        RESULTS_DIR / filename,
+        render_overlay(img, mask, PALETTE_BGR, skip_index=background_index),
     )
 
     return {
