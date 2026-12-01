@@ -1,0 +1,55 @@
+import argparse
+import csv
+import zipfile
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SPLITS = ("train", "val", "test")
+
+
+def collect_data_paths() -> list[str]:
+    needed: set[str] = set()
+    for split in SPLITS:
+        manifest = PROJECT_ROOT / "data" / "processed" / f"{split}.csv"
+        if not manifest.exists():
+            continue
+        with manifest.open(encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                for key in ("image", "mask"):
+                    needed.add(row[key].replace("\\", "/"))
+    return sorted(needed)
+
+
+def collect_code_files() -> list[Path]:
+    files = [path for path in (PROJECT_ROOT / "training").rglob("*.py")]
+    files += list((PROJECT_ROOT / "training" / "class_sets").glob("*.json"))
+    files.append(PROJECT_ROOT / "training" / "requirements.txt")
+    files.append(PROJECT_ROOT / "models" / "class_names.json")
+    for split in SPLITS:
+        files.append(PROJECT_ROOT / "data" / "processed" / f"{split}.csv")
+    files.append(PROJECT_ROOT / "data" / "processed" / "class_names.json")
+    return [path for path in files if path.exists()]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default=PROJECT_ROOT / "colab_bundle.zip", type=Path)
+    args = parser.parse_args()
+
+    data_paths = collect_data_paths()
+    missing = [path for path in data_paths if not (PROJECT_ROOT / path).is_file()]
+    if missing:
+        raise SystemExit(f"缺少 {len(missing)} 个数据文件，例如 {missing[0]}")
+
+    files = collect_code_files() + [PROJECT_ROOT / path for path in data_paths]
+    with zipfile.ZipFile(args.out, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, path.relative_to(PROJECT_ROOT).as_posix())
+
+    size_mb = args.out.stat().st_size / 1048576
+    print(f"bundle: {args.out}")
+    print(f"files: {len(files)} | data pairs: {len(data_paths) // 2} | size: {size_mb:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()

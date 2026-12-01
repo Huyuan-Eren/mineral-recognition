@@ -124,8 +124,8 @@ def convert_dataset(
         records.append(
             {
                 "slide_id": slide_id(json_path.stem),
-                "image": str(json_path.with_suffix(".jpg")),
-                "mask": str(mask_path),
+                "image": json_path.with_suffix(".jpg").as_posix(),
+                "mask": mask_path.as_posix(),
                 "classes": " ".join(present),
             }
         )

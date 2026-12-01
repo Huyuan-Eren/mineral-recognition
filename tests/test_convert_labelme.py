@@ -67,6 +67,8 @@ def test_convert_dataset_writes_unicode_paths(tmp_path):
         rows = list(csv.DictReader(handle))
     assert rows[0]["slide_id"] == "变3堇青石角岩"
     assert rows[0]["classes"] == "calcite dolomite quartz"
+    assert "\\" not in rows[0]["image"]
+    assert "\\" not in rows[0]["mask"]
 
     mask_path = out_dir / "masks" / "变3堇青石角岩1-2.png"
     mask = imread_u(mask_path, cv2.IMREAD_UNCHANGED)
