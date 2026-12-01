@@ -36,6 +36,7 @@ outputs/
 results/
 logs/
 *.log
+runtime/
 
 # --- Env / secrets ---
 .env

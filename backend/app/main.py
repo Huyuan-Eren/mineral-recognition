@@ -1,17 +1,29 @@
-from dataclasses import asdict
-
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from backend.app.config import FRONTEND_DIR
-from backend.app.schemas import RatiosRequest
+from backend.app.api.routes import router
+from backend.app.config import FRONTEND_DIR, MODELS_DIR, RUNTIME_DIR
+from backend.app.services.inference import Segmenter
 from backend.app.services.minerals import DEFAULT_MINERALS_PATH, MineralBook
-from backend.app.services.rock_naming import DEFAULT_RULES_PATH, classify_rock, load_rules
+from backend.app.services.rock_naming import DEFAULT_RULES_PATH, load_rules
 
 app = FastAPI(title="Mineral Thin Section API")
 app.state.book = MineralBook(DEFAULT_MINERALS_PATH)
 app.state.rules = load_rules(DEFAULT_RULES_PATH)
 app.state.segmenter = None
+
+MODEL_PATH = MODELS_DIR / "model.onnx"
+CLASS_NAMES_PATH = MODELS_DIR / "class_names.json"
+if MODEL_PATH.exists() and CLASS_NAMES_PATH.exists():
+    try:
+        app.state.segmenter = Segmenter.from_path(MODEL_PATH, CLASS_NAMES_PATH)
+    except Exception:
+        app.state.segmenter = None
+
+app.include_router(router)
+
+RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(RUNTIME_DIR)), name="static")
 
 
 @app.get("/health")
@@ -19,29 +31,6 @@ def health() -> dict:
     return {
         "status": "ok",
         "model_loaded": getattr(app.state, "segmenter", None) is not None,
-    }
-
-
-@app.get("/api/minerals")
-def list_minerals() -> list[dict]:
-    return [asdict(card) for card in app.state.book.all()]
-
-
-@app.get("/api/minerals/{key}")
-def get_mineral(key: str) -> dict:
-    card = app.state.book.maybe_get(key)
-    if card is None:
-        raise HTTPException(status_code=404, detail="未找到该矿物")
-    return asdict(card)
-
-
-@app.post("/api/classify-rock")
-def classify_rock_endpoint(request: Request, payload: RatiosRequest) -> dict:
-    verdict = classify_rock(payload.ratios, app.state.rules)
-    return {
-        "name": verdict.name,
-        "confidence": verdict.confidence,
-        "rule_trace": verdict.rule_trace,
     }
 
 
