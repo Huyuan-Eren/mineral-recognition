@@ -28,6 +28,7 @@ lightning_logs/
 # --- Datasets (download locally, never commit) ---
 data/
 datasets/
+/Rock slice data and labels/
 *.zip
 *.tar.gz
 
