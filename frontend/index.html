@@ -79,6 +79,9 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
 .card dl div{display:flex;gap:8px;font-size:12px;line-height:1.55}
 .card dt{color:var(--muted);white-space:nowrap}
 .card dd{margin:0}
+.kb-status{font-family:var(--mono);font-size:10px;color:var(--muted);margin:-4px 0 10px;letter-spacing:.04em}
+.kb-status.ok{color:var(--teal)}
+.kb-status.off{color:var(--gold)}
 .fine{margin-top:26px;font-size:11px;line-height:1.7;color:var(--muted)}
 .fine a{color:var(--muted)}
 
@@ -186,6 +189,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
       <p class="mini-note">体积分数示意 · 明细见下方台账</p>
 
       <h2>矿物信息</h2>
+      <p class="kb-status" id="kbStatus">知识库 · 读取中…</p>
       <div class="cards" id="cards"></div>
 
       <p class="fine">本页为设计稿：结果为演示数据，未接入分割模型。薄片照片：Michael C. Rygel / <a href="https://commons.wikimedia.org/wiki/File:200708-1_qtzarem_silicacemt_50x_PPL.jpg">Wikimedia Commons</a> / CC BY-SA 4.0；另一张同源 XPL 照片同作者同许可。</p>
@@ -205,11 +209,11 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
 <script>
 const DATA = {
   minerals: [
-    {zh:"石英", en:"QUARTZ", ratio:0.42, color:"#167F83", formula:"SiO₂", hardness:"7", cleavage:"无解理", optical:"无色，正低突起，一级灰白干涉色"},
-    {zh:"长石", en:"FELDSPAR", ratio:0.31, color:"#C09A3E", formula:"(K,Na,Ca)AlSi₃O₈", hardness:"6–6.5", cleavage:"两组完全", optical:"无色，负低突起，常见聚片双晶"},
-    {zh:"黑云母", en:"BIOTITE", ratio:0.12, color:"#A8437E", formula:"K(Mg,Fe)₃AlSi₃O₁₀(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", optical:"深褐色多色性，平行消光"},
-    {zh:"白云母", en:"MUSCOVITE", ratio:0.09, color:"#7A8FA6", formula:"KAl₂(AlSi₃O₁₀)(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", optical:"无色，正中突起，平行消光"},
-    {zh:"不透明矿物", en:"OPAQUE", ratio:0.06, color:"#3A3F3C", formula:"—", hardness:"—", cleavage:"—", optical:"单偏光下不透明，反射光下金属光泽"}
+    {key:"quartz", zh:"石英", en:"QUARTZ", ratio:0.42, color:"#167F83", formula:"SiO₂", hardness:"7", cleavage:"无解理", luster:"玻璃光泽", optical:"无色，正低突起，一级灰白干涉色"},
+    {key:"feldspar", zh:"长石", en:"FELDSPAR", ratio:0.31, color:"#C09A3E", formula:"(K,Na,Ca)AlSi₃O₈", hardness:"6–6.5", cleavage:"两组完全", luster:"玻璃光泽", optical:"无色，负低突起，常见聚片双晶"},
+    {key:"biotite", zh:"黑云母", en:"BIOTITE", ratio:0.12, color:"#A8437E", formula:"K(Mg,Fe)₃AlSi₃O₁₀(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", luster:"玻璃—珍珠光泽", optical:"深褐色多色性，平行消光"},
+    {key:"muscovite", zh:"白云母", en:"MUSCOVITE", ratio:0.09, color:"#7A8FA6", formula:"KAl₂(AlSi₃O₁₀)(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", luster:"珍珠或丝绢光泽", optical:"无色，正中突起，平行消光"},
+    {key:"opaque", zh:"不透明矿物", en:"OPAQUE", ratio:0.06, color:"#3A3F3C", formula:"—", hardness:"—", cleavage:"—", luster:"—", optical:"单偏光下不透明，反射光下金属光泽"}
   ]
 };
 
@@ -227,16 +231,48 @@ document.getElementById("ledger").innerHTML = DATA.minerals.map(m => `
     <div class="en">${m.en}</div>
   </div>`).join("");
 
-document.getElementById("cards").innerHTML = DATA.minerals.slice(0, 4).map(m => `
-  <article class="card">
-    <div class="card-name">${m.zh}<span>${m.en}</span></div>
-    <dl>
-      <div><dt>化学式</dt><dd>${m.formula}</dd></div>
-      <div><dt>硬度</dt><dd>${m.hardness}</dd></div>
-      <div><dt>解理</dt><dd>${m.cleavage}</dd></div>
-      <div><dt>偏光</dt><dd>${m.optical}</dd></div>
-    </dl>
-  </article>`).join("");
+const kbStatus = document.getElementById("kbStatus");
+
+function renderCards(book) {
+  const items = DATA.minerals.slice(0, 4).map(m => {
+    const remote = book && book[m.key];
+    if (!remote) return m;
+    return {
+      zh: remote.name_zh, en: remote.name_en.toUpperCase(), formula: remote.formula,
+      hardness: remote.hardness, cleavage: remote.cleavage,
+      luster: remote.luster, optical: remote.optical
+    };
+  });
+  document.getElementById("cards").innerHTML = items.map(m => `
+    <article class="card">
+      <div class="card-name">${m.zh}<span>${m.en}</span></div>
+      <dl>
+        <div><dt>化学式</dt><dd>${m.formula}</dd></div>
+        <div><dt>硬度</dt><dd>${m.hardness}</dd></div>
+        <div><dt>解理</dt><dd>${m.cleavage}</dd></div>
+        <div><dt>光泽</dt><dd>${m.luster}</dd></div>
+        <div><dt>偏光</dt><dd>${m.optical}</dd></div>
+      </dl>
+    </article>`).join("");
+}
+
+async function loadKnowledge() {
+  renderCards(null);
+  try {
+    const response = await fetch("/api/minerals");
+    if (!response.ok) throw new Error("bad status " + response.status);
+    const entries = await response.json();
+    const byKey = Object.fromEntries(entries.map(item => [item.key, item]));
+    renderCards(byKey);
+    kbStatus.textContent = `知识库 · 接口已加载 ${entries.length} 条条目`;
+    kbStatus.classList.add("ok");
+  } catch (error) {
+    kbStatus.textContent = "知识库 · 接口不可用，使用内置演示数据";
+    kbStatus.classList.add("off");
+  }
+}
+
+loadKnowledge();
 
 const field = document.getElementById("field");
 const fieldImg = document.getElementById("fieldImg");
