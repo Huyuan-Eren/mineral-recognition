@@ -43,26 +43,37 @@ def write_manifest(records: list[dict], path: Path | str) -> None:
         writer.writerows(records)
 
 
+def read_manifest(path: Path | str) -> list[dict]:
+    with Path(path).open(encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", required=True, type=Path)
+    parser.add_argument("--data-dir", type=Path)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--out-dir", default=Path("data/processed"), type=Path)
     parser.add_argument("--seed", default=42, type=int)
     args = parser.parse_args()
 
-    records = []
-    for image_path in sorted((args.data_dir / "images").glob("*.png")):
-        mask_path = args.data_dir / "masks" / image_path.name
-        if mask_path.exists():
-            records.append(
-                {
-                    "slide_id": image_path.stem.split("_")[0],
-                    "image": str(image_path),
-                    "mask": str(mask_path),
-                }
-            )
+    if args.manifest:
+        records = read_manifest(args.manifest)
+    else:
+        if args.data_dir is None:
+            raise SystemExit("需要 --data-dir 或 --manifest")
+        records = []
+        for image_path in sorted((args.data_dir / "images").glob("*.png")):
+            mask_path = args.data_dir / "masks" / image_path.name
+            if mask_path.exists():
+                records.append(
+                    {
+                        "slide_id": image_path.stem.split("_")[0],
+                        "image": str(image_path),
+                        "mask": str(mask_path),
+                    }
+                )
     if not records:
-        raise SystemExit(f"No paired images/*.png and masks/*.png found in {args.data_dir}")
+        raise SystemExit("没有可划分的样本")
 
     splits = split_by_slide(records, seed=args.seed)
     args.out_dir.mkdir(parents=True, exist_ok=True)

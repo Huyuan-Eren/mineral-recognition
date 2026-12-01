@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "labels": {
+    "Quartz": "quartz",
+    "Calcite": "calcite",
+    "Muscovite": "muscovite",
+    "Plagioclase": "plagioclase",
+    "Dolomite": "dolomite",
+    "Olivine": "olivine",
+    "Kaolinite": "kaolinite",
+    "Glauconite": "glauconite",
+    "Andalusite": "andalusite",
+    "Cordierite": "cordierite"
+  }
+}

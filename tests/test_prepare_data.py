@@ -1,6 +1,6 @@
 import csv
 
-from training.prepare_data import split_by_slide, write_manifest
+from training.prepare_data import read_manifest, split_by_slide, write_manifest
 
 
 def make_records(slide_count=10, per_slide=3):
@@ -58,3 +58,15 @@ def test_manifest_csv(tmp_path):
         rows = list(csv.DictReader(handle))
     assert rows[0]["slide_id"] == "s0"
     assert rows[0]["image"] == "a.png"
+
+
+def test_read_manifest_roundtrip(tmp_path):
+    path = tmp_path / "manifest.csv"
+    write_manifest(
+        [{"slide_id": "s0", "image": "a.png", "mask": "a_m.png", "classes": "quartz"}],
+        path,
+    )
+    rows = read_manifest(path)
+    assert rows == [
+        {"slide_id": "s0", "image": "a.png", "mask": "a_m.png", "classes": "quartz"}
+    ]

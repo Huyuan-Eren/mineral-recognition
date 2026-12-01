@@ -33,3 +33,19 @@ def test_dataset_raises_when_file_missing(tmp_path):
     dataset = ThinSectionDataset([tmp_path / "nope.png"], [tmp_path / "nope_m.png"])
     with pytest.raises(FileNotFoundError):
         dataset[0]
+
+
+def test_dataset_reads_chinese_filenames(tmp_path):
+    image_path = tmp_path / "变3堇青石角岩1-2.jpg"
+    mask_path = tmp_path / "变3堇青石角岩1-2_mask.png"
+    ok, buffer = cv2.imencode(".jpg", np.full((32, 32, 3), 180, dtype=np.uint8))
+    assert ok
+    buffer.tofile(str(image_path))
+    ok, buffer = cv2.imencode(".png", np.zeros((32, 32), dtype=np.uint8))
+    assert ok
+    buffer.tofile(str(mask_path))
+
+    dataset = ThinSectionDataset([image_path], [mask_path], size=16)
+    image, mask = dataset[0]
+    assert tuple(image.shape) == (3, 16, 16)
+    assert tuple(mask.shape) == (16, 16)

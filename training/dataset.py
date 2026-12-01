@@ -4,6 +4,11 @@ import torch
 from torch.utils.data import Dataset
 
 
+def _imread(path, flags):
+    data = np.fromfile(str(path), dtype=np.uint8)
+    return cv2.imdecode(data, flags)
+
+
 class ThinSectionDataset(Dataset):
     def __init__(self, image_paths, mask_paths, size: int = 512):
         if len(image_paths) != len(mask_paths):
@@ -16,8 +21,8 @@ class ThinSectionDataset(Dataset):
         return len(self.image_paths)
 
     def __getitem__(self, index: int):
-        image = cv2.imread(str(self.image_paths[index]))
-        mask = cv2.imread(str(self.mask_paths[index]), cv2.IMREAD_GRAYSCALE)
+        image = _imread(self.image_paths[index], cv2.IMREAD_COLOR)
+        mask = _imread(self.mask_paths[index], cv2.IMREAD_GRAYSCALE)
         if image is None or mask is None:
             raise FileNotFoundError(f"无法读取 {self.image_paths[index]}")
         image = cv2.resize(image, (self.size, self.size), interpolation=cv2.INTER_LINEAR)
