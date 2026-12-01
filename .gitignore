@@ -52,3 +52,6 @@ desktop.ini
 
 # --- Node (if frontend build added later) ---
 node_modules/
+
+# --- Design draft screenshots ---
+design-demos/_shots/

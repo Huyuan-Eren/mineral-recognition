@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜下 · 薄片分析 — 方案 B 暗室观测台</title>
+<style>
+:root{
+  --bg:#0A0F0E; --panel:#101715; --ink:#E9EEEB; --muted:#8C9E96;
+  --line:rgba(233,238,235,.13); --line-strong:rgba(233,238,235,.28);
+  --cyan:#3FD0C9; --magenta:#E060A8; --gold:#D8B45A; --slate:#7E96AF; --dark:#5E6863;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","Consolas","SFMono-Regular",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1100px 760px at 26% 16%,#15211E 0%,#0A0F0E 62%)}
+.wrap{max-width:1260px;margin:0 auto;padding:26px 44px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.brand{font-family:var(--serif);font-size:24px;letter-spacing:.05em;line-height:1.15}
+.brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--muted);margin-top:8px}
+.meta{font-family:var(--mono);font-size:11px;line-height:1.95;color:var(--muted);text-align:right;white-space:nowrap}
+.meta b{color:var(--ink);font-weight:500}
+.meta .warn{color:var(--gold)}
+.levy{height:2px;margin:20px 0 40px;background:linear-gradient(90deg,#3FD0C9,#D8B45A,#E060A8,#7E96AF);filter:drop-shadow(0 0 6px rgba(63,208,201,.35))}
+main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:64px;align-items:start}
+
+.specimen-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px}
+.idline{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.idline b{color:var(--ink);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:2px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:7px 11px;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line-strong)}
+.seg button.on{background:var(--ink);color:#0A0F0E}
+.seg button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.field-wrap{padding:2px;border-radius:50%;background:conic-gradient(from 200deg,#3FD0C9,#D8B45A,#E060A8,#7E96AF,#3FD0C9);box-shadow:0 0 70px -18px rgba(63,208,201,.32)}
+.field{position:relative;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#050807}
+.field img{width:100%;height:100%;object-fit:cover;display:block;animation:focusIn 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes focusIn{from{filter:blur(10px) brightness(.6);transform:scale(1.05)}to{filter:none;transform:none}}
+.overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s ease}
+.field.view-overlay .overlay,.field.view-mask .overlay{opacity:1}
+.field.view-mask img{filter:grayscale(1) brightness(1.4) contrast(.5);opacity:.35}
+.reticle{position:absolute;inset:0;pointer-events:none;opacity:.4}
+.reticle::before,.reticle::after{content:"";position:absolute;background:rgba(233,238,235,.55);box-shadow:0 0 3px rgba(0,0,0,.9)}
+.reticle::before{left:0;right:0;top:50%;height:1px}
+.reticle::after{top:0;bottom:0;left:50%;width:1px}
+.field-tag{position:absolute;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(233,238,235,.8);text-shadow:0 1px 4px #000}
+.field-tag.left{left:16px;top:14px}
+.field-tag.right{right:16px;top:14px;color:var(--cyan)}
+.scalebar{position:absolute;left:18px;bottom:16px;display:flex;align-items:center;gap:6px;color:rgba(233,238,235,.8);font-family:var(--mono);font-size:9px;text-shadow:0 1px 4px #000}
+.scalebar i{display:block;width:52px;height:5px;border:1px solid rgba(233,238,235,.8);border-top:0}
+.viewbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:16px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;display:block;border-radius:50%}
+.uploadrow{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line-strong);background:transparent;color:var(--ink);font-family:var(--sans);font-size:13px;padding:9px 16px;border-radius:2px;cursor:pointer;letter-spacing:.02em}
+.btn.solid{background:var(--ink);color:#0A0F0E;border-color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.status{font-family:var(--mono);font-size:11px;color:var(--cyan)}
+#video{width:100%;max-width:420px;margin-top:12px;border-radius:2px;background:#000}
+#shutter{margin-top:8px}
+
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--cyan);margin:2px 0 12px}
+.rock{font-family:var(--serif);font-size:44px;line-height:1.12;margin:0 0 6px;letter-spacing:.02em;text-shadow:0 0 40px rgba(63,208,201,.18)}
+.rock .conf{display:inline-block;vertical-align:middle;margin-left:14px;font-family:var(--mono);font-size:11px;color:var(--cyan);border:1px solid rgba(63,208,201,.4);padding:3px 8px;border-radius:2px}
+.trace-label{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--muted);margin:18px 0 8px}
+.trace{display:flex;gap:8px;flex-wrap:wrap}
+.trace code{font-family:var(--mono);font-size:11px;padding:4px 8px;border:1px solid var(--line);border-radius:2px;color:#CFDAD5;background:rgba(255,255,255,.02)}
+h2{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--muted);font-weight:500;margin:32px 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.bars{display:grid;gap:13px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:13px}
+.bar-top .num{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.track{height:4px;background:rgba(233,238,235,.08)}
+.track i{display:block;height:100%;transform-origin:left;animation:grow .9s .3s cubic-bezier(.2,.7,.2,1) both;box-shadow:0 0 12px currentColor}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rows{border-top:1px solid var(--line)}
+.mineral-row{display:grid;grid-template-columns:104px 1fr;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mineral-row .name{font-family:var(--serif);font-size:17px;line-height:1.3}
+.mineral-row .name span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-top:4px}
+.mineral-row dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}
+.mineral-row dl div{display:flex;gap:8px;font-size:12px;line-height:1.55}
+.mineral-row dt{color:var(--muted);white-space:nowrap}
+.mineral-row dd{margin:0;color:#D6DFDB}
+.fine{margin-top:28px;font-size:11px;line-height:1.75;color:var(--muted)}
+.fine a{color:var(--muted)}
+
+@media (max-width:980px){
+  .wrap{padding:20px 22px 48px}
+  main{grid-template-columns:1fr;gap:40px}
+  .field-wrap{max-width:560px;margin:0 auto}
+  .rock{font-size:34px}
+  .mineral-row{grid-template-columns:84px 1fr}
+  .mineral-row dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">镜下 · 薄片分析<small>DARKROOM OBSERVATORY</small></div>
+    <div class="meta">
+      样品 <b>CDUT-2026-014</b><br>
+      石英砂岩薄片 · 10× 物镜<br>
+      <span class="warn">演示数据 · 未接入模型</span>
+    </div>
+  </header>
+  <div class="levy" aria-hidden="true"></div>
+
+  <main>
+    <section>
+      <div class="specimen-head">
+        <div class="idline">视域 01 / <b>薄片扫描</b></div>
+        <div class="seg" role="group" aria-label="偏振方式">
+          <button class="pol on" data-pol="ppl" type="button">PPL</button>
+          <button class="pol" data-pol="xpl" type="button">XPL</button>
+        </div>
+      </div>
+
+      <div class="field-wrap">
+        <div class="field view-overlay" id="field">
+          <img id="fieldImg" src="assets/img/ppl-quartz.jpg" alt="石英砂岩薄片在单偏光下的显微照片">
+          <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="19,29 54,17 71,39 63,70 29,76 17,51" fill="#3FD0C9" fill-opacity=".42" stroke="#0f6d69" stroke-width=".35"/>
+            <polygon points="71,19 93,27 91,60 72,68 66,44" fill="#D8B45A" fill-opacity=".42" stroke="#8a6c22" stroke-width=".35"/>
+            <polygon points="4,24 20,29 18,60 5,55" fill="#E060A8" fill-opacity=".44" stroke="#8a2f63" stroke-width=".35"/>
+            <polygon points="7,63 27,67 31,87 9,89" fill="#7E96AF" fill-opacity=".42" stroke="#4b5f78" stroke-width=".35"/>
+            <polygon points="54,80 65,77 67,91 55,93" fill="#5E6863" fill-opacity=".6" stroke="#242a27" stroke-width=".35"/>
+          </svg>
+          <div class="reticle" aria-hidden="true"></div>
+          <div class="field-tag left">10× · 2.0 mm</div>
+          <div class="field-tag right" id="polTag">PPL</div>
+          <div class="scalebar"><i></i><span>500 μm</span></div>
+        </div>
+      </div>
+
+      <div class="viewbar">
+        <div class="seg" role="group" aria-label="显示方式">
+          <button class="view" data-view="orig" type="button">原图</button>
+          <button class="view on" data-view="overlay" type="button">叠加</button>
+          <button class="view" data-view="mask" type="button">掩膜</button>
+        </div>
+        <div class="legend">
+          <span><i style="background:#3FD0C9"></i>石英</span>
+          <span><i style="background:#D8B45A"></i>长石</span>
+          <span><i style="background:#E060A8"></i>黑云母</span>
+          <span><i style="background:#7E96AF"></i>白云母</span>
+          <span><i style="background:#5E6863"></i>不透明</span>
+        </div>
+      </div>
+
+      <div class="uploadrow">
+        <label class="btn solid">上传薄片图<input id="file" type="file" accept="image/*" hidden></label>
+        <button class="btn" id="camera" type="button">拍照</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+      <video id="video" hidden playsinline></video>
+      <button class="btn" id="shutter" type="button" hidden>拍摄</button>
+    </section>
+
+    <section>
+      <p class="eyebrow">鉴定记录 · DEMO DATA</p>
+      <h1 class="rock">长石石英砂岩<span class="conf">0.73</span></h1>
+      <p class="trace-label">定名依据</p>
+      <div class="trace">
+        <code>quartz 0.42 ≥ 0.40</code>
+        <code>feldspar 0.31 ∈ [0.10, 0.50]</code>
+      </div>
+
+      <h2>矿物含量 MODAL ABUNDANCE</h2>
+      <div class="bars" id="bars"></div>
+
+      <h2>矿物信息 MINERAL NOTES</h2>
+      <div class="rows" id="rows"></div>
+
+      <p class="fine">本页为设计稿：结果为演示数据，未接入分割模型。薄片照片：Michael C. Rygel / <a href="https://commons.wikimedia.org/wiki/File:200708-1_qtzarem_silicacemt_50x_PPL.jpg">Wikimedia Commons</a> / CC BY-SA 4.0。</p>
+    </section>
+  </main>
+</div>
+
+<script>
+const DATA = {
+  minerals: [
+    {zh:"石英", en:"QUARTZ", ratio:0.42, color:"#3FD0C9", formula:"SiO₂", hardness:"7", cleavage:"无解理", optical:"无色，正低突起，一级灰白干涉色"},
+    {zh:"长石", en:"FELDSPAR", ratio:0.31, color:"#D8B45A", formula:"(K,Na,Ca)AlSi₃O₈", hardness:"6–6.5", cleavage:"两组完全", optical:"无色，负低突起，常见聚片双晶"},
+    {zh:"黑云母", en:"BIOTITE", ratio:0.12, color:"#E060A8", formula:"K(Mg,Fe)₃AlSi₃O₁₀(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", optical:"深褐色多色性，平行消光"},
+    {zh:"白云母", en:"MUSCOVITE", ratio:0.09, color:"#7E96AF", formula:"KAl₂(AlSi₃O₁₀)(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", optical:"无色，正中突起，平行消光"},
+    {zh:"不透明矿物", en:"OPAQUE", ratio:0.06, color:"#5E6863", formula:"—", hardness:"—", cleavage:"—", optical:"单偏光下不透明，反射光下金属光泽"}
+  ]
+};
+
+document.getElementById("bars").innerHTML = DATA.minerals.map(m => `
+  <div class="bar-row">
+    <div class="bar-top"><span>${m.zh}</span><span class="num">${(m.ratio*100).toFixed(0)}%</span></div>
+    <div class="track"><i style="width:${m.ratio*100}%;background:${m.color};color:${m.color}"></i></div>
+  </div>`).join("");
+
+document.getElementById("rows").innerHTML = DATA.minerals.slice(0, 4).map(m => `
+  <div class="mineral-row">
+    <div class="name">${m.zh}<span>${m.en}</span></div>
+    <dl>
+      <div><dt>化学式</dt><dd>${m.formula}</dd></div>
+      <div><dt>硬度</dt><dd>${m.hardness}</dd></div>
+      <div><dt>解理</dt><dd>${m.cleavage}</dd></div>
+      <div><dt>偏光</dt><dd>${m.optical}</dd></div>
+    </dl>
+  </div>`).join("");
+
+const field = document.getElementById("field");
+const fieldImg = document.getElementById("fieldImg");
+const polTag = document.getElementById("polTag");
+const status = document.getElementById("status");
+
+document.querySelectorAll(".pol").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".pol").forEach(b => b.classList.toggle("on", b === btn));
+  const xpl = btn.dataset.pol === "xpl";
+  fieldImg.src = xpl ? "assets/img/xpl-quartz.jpg" : "assets/img/ppl-quartz.jpg";
+  fieldImg.alt = xpl ? "石英砂岩薄片在正交偏光下的显微照片" : "石英砂岩薄片在单偏光下的显微照片";
+  polTag.textContent = xpl ? "XPL" : "PPL";
+}));
+
+document.querySelectorAll(".view").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".view").forEach(b => b.classList.toggle("on", b === btn));
+  field.classList.remove("view-orig", "view-overlay", "view-mask");
+  field.classList.add("view-" + btn.dataset.view);
+}));
+
+function analyze(label) {
+  status.textContent = "分析中…";
+  field.style.filter = "blur(4px)";
+  setTimeout(() => {
+    field.style.filter = "";
+    status.textContent = "分析完成 · 演示数据（" + label + "）";
+  }, 850);
+}
+
+document.getElementById("file").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  fieldImg.src = URL.createObjectURL(file);
+  analyze("上传");
+});
+
+const video = document.getElementById("video");
+const shutter = document.getElementById("shutter");
+document.getElementById("camera").addEventListener("click", async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    video.srcObject = stream;
+    video.hidden = false;
+    shutter.hidden = false;
+    await video.play();
+  } catch (error) {
+    status.textContent = "未检测到摄像头，可改用上传";
+  }
+});
+shutter.addEventListener("click", () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  fieldImg.src = canvas.toDataURL("image/png");
+  video.srcObject.getTracks().forEach(track => track.stop());
+  video.hidden = true;
+  shutter.hidden = true;
+  analyze("拍照");
+});
+</script>
+</body>
+</html>

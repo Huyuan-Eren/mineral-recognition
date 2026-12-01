@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>初审设计稿 · 三版对比</title>
+<style>
+:root{
+  --bg:#F4F5F2; --ink:#1B211E; --muted:#6A736D; --line:rgba(27,33,30,.14);
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"Consolas","JetBrains Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.wrap{max-width:1320px;margin:0 auto;padding:36px 40px 72px}
+header{border-bottom:2px solid var(--ink);padding-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+h1{font-family:var(--serif);font-size:30px;margin:0;letter-spacing:.04em}
+header p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.meta{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.9;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.card{display:flex;flex-direction:column;gap:12px}
+.preview{position:relative;border:1px solid var(--line);background:#fff;overflow:hidden;aspect-ratio:16/10}
+.preview iframe{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:top left;transform:scale(.34)}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
+.title{font-family:var(--serif);font-size:21px;margin:0}
+.desc{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
+.swatches{display:flex;gap:6px;margin-top:2px}
+.swatches i{width:16px;height:16px;display:block;border:1px solid rgba(0,0,0,.08)}
+.actions{display:flex;gap:10px;margin-top:4px}
+a.btn{font-size:12px;text-decoration:none;color:var(--bg);background:var(--ink);padding:7px 12px;border:1px solid var(--ink)}
+a.btn.ghost{background:transparent;color:var(--ink)}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.8;color:var(--muted)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.preview iframe{transform:scale(.62)}}
+@media (max-width:700px){.wrap{padding:22px 18px 48px}.preview iframe{transform:scale(.34)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>岩石薄片智能分析 · 初审设计稿</h1>
+      <p>三版同内容对比：上传/拍照 · 目镜视域 · 矿物含量 · 岩石定名 · 知识卡片</p>
+    </div>
+    <div class="meta">2026-12-01<br>DEMO DATA · 未接入模型</div>
+  </header>
+
+  <div class="grid">
+    <article class="card">
+      <div class="preview"><iframe src="A-atlas.html" title="方案 A 标本册预览" loading="lazy"></iframe></div>
+      <div class="tag">方案 A · 浅色学术</div>
+      <h2 class="title">镜下标本册</h2>
+      <p class="desc">圆形目镜视域 + 十字丝，右栏按「定名 → 含量 → 卡片」阅读。浅底在投影和打印下都稳定。</p>
+      <div class="swatches"><i style="background:#167F83"></i><i style="background:#C09A3E"></i><i style="background:#A8437E"></i><i style="background:#7A8FA6"></i><i style="background:#EDF1EF"></i></div>
+      <div class="actions"><a class="btn" href="A-atlas.html">打开方案 A</a></div>
+    </article>
+
+    <article class="card">
+      <div class="preview"><iframe src="B-observatory.html" title="方案 B 暗室观测台预览" loading="lazy"></iframe></div>
+      <div class="tag">方案 B · 深色观测</div>
+      <h2 class="title">暗室观测台</h2>
+      <p class="desc">近黑底衬托干涉色，圆形视域外圈用干涉色环。投影冲击力最强，适合暗场答辩。</p>
+      <div class="swatches"><i style="background:#3FD0C9"></i><i style="background:#D8B45A"></i><i style="background:#E060A8"></i><i style="background:#7E96AF"></i><i style="background:#0A0F0E"></i></div>
+      <div class="actions"><a class="btn" href="B-observatory.html">打开方案 B</a></div>
+    </article>
+
+    <article class="card">
+      <div class="preview"><iframe src="C-archive.html" title="方案 C 鉴定档案预览" loading="lazy"></iframe></div>
+      <div class="tag">方案 C · 档案排版</div>
+      <h2 class="title">鉴定档案</h2>
+      <p class="desc">矩形扫描视野 + 标尺 + 档案表；下方按含量排序的矿物台账，信息密度最高。</p>
+      <div class="swatches"><i style="background:#2F5D50"></i><i style="background:#A8894B"></i><i style="background:#8E3E63"></i><i style="background:#5E7488"></i><i style="background:#F1F2EF"></i></div>
+      <div class="actions"><a class="btn" href="C-archive.html">打开方案 C</a></div>
+    </article>
+  </div>
+
+  <footer>
+    薄片照片：Michael C. Rygel / Wikimedia Commons / CC BY-SA 4.0（石英砂岩 PPL 与 XPL 各一张）。<br>
+    页面内所有识别结果、含量与定名均为演示数据，未接入分割模型；上传与拍照功能可用。
+  </footer>
+</div>
+</body>
+</html>
