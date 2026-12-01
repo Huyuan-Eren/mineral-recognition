@@ -1,0 +1,10 @@
+torch>=2.2
+torchvision>=0.17
+segmentation-models-pytorch>=0.3.4
+albumentations>=1.4
+onnx>=1.15
+onnxruntime>=1.17
+opencv-python-headless>=4.9
+numpy>=1.26
+scikit-learn>=1.4
+tqdm>=4.66

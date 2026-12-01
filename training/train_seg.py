@@ -1,0 +1,110 @@
+import argparse
+import csv
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+import segmentation_models_pytorch as smp
+
+from training.dataset import ThinSectionDataset
+from training.evaluate import confusion_matrix, mean_iou
+
+
+def load_split(manifest_path: Path) -> tuple[list[str], list[str]]:
+    with Path(manifest_path).open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    return [row["image"] for row in rows], [row["mask"] for row in rows]
+
+
+def build_model(arch: str, num_classes: int, pretrained: bool):
+    weights = "imagenet" if pretrained else None
+    model_class = smp.Unet if arch == "unet" else smp.DeepLabV3Plus
+    return model_class(
+        encoder_name="efficientnet-b0",
+        encoder_weights=weights,
+        in_channels=3,
+        classes=num_classes,
+    )
+
+
+def evaluate(model, loader, num_classes: int, device: str) -> float:
+    cm = np.zeros((num_classes, num_classes), dtype=np.int64)
+    model.eval()
+    with torch.no_grad():
+        for images, masks in loader:
+            logits = model(images.to(device))
+            pred = logits.argmax(dim=1).cpu().numpy()
+            cm += confusion_matrix(pred, masks.numpy(), num_classes)
+    return mean_iou(cm)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--train-manifest", required=True, type=Path)
+    parser.add_argument("--val-manifest", required=True, type=Path)
+    parser.add_argument("--num-classes", required=True, type=int)
+    parser.add_argument("--arch", choices=["unet", "deeplabv3plus"], default="unet")
+    parser.add_argument("--no-pretrained", action="store_true")
+    parser.add_argument("--loss", choices=["ce_dice", "ce"], default="ce_dice")
+    parser.add_argument("--epochs", default=30, type=int)
+    parser.add_argument("--batch-size", default=8, type=int)
+    parser.add_argument("--size", default=512, type=int)
+    parser.add_argument("--num-workers", default=2, type=int)
+    parser.add_argument("--out", default=Path("checkpoints/best.pt"), type=Path)
+    args = parser.parse_args()
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    train_images, train_masks = load_split(args.train_manifest)
+    val_images, val_masks = load_split(args.val_manifest)
+    train_loader = DataLoader(
+        ThinSectionDataset(train_images, train_masks, args.size),
+        batch_size=args.batch_size,
+        shuffle=True,
+        num_workers=args.num_workers,
+    )
+    val_loader = DataLoader(
+        ThinSectionDataset(val_images, val_masks, args.size),
+        batch_size=args.batch_size,
+        num_workers=args.num_workers,
+    )
+
+    model = build_model(args.arch, args.num_classes, not args.no_pretrained).to(device)
+    ce = torch.nn.CrossEntropyLoss()
+    dice = smp.losses.DiceLoss(mode="multiclass")
+    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+
+    best = -1.0
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    for epoch in range(1, args.epochs + 1):
+        model.train()
+        running = 0.0
+        for images, masks in train_loader:
+            images, masks = images.to(device), masks.to(device)
+            logits = model(images)
+            if args.loss == "ce_dice":
+                loss = 0.5 * ce(logits, masks) + 0.5 * dice(logits, masks)
+            else:
+                loss = ce(logits, masks)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            running += loss.item()
+        score = evaluate(model, val_loader, args.num_classes, device)
+        print(
+            f"epoch={epoch} loss={running / len(train_loader):.4f} val_mIoU={score:.4f}",
+            flush=True,
+        )
+        if score > best:
+            best = score
+            torch.save(
+                {"model": model.state_dict(), "num_classes": args.num_classes},
+                args.out,
+            )
+            print("saved best model", flush=True)
+    print(f"best_val_mIoU={best:.4f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+import cv2
+import numpy as np
+import torch
+from torch.utils.data import Dataset
+
+
+class ThinSectionDataset(Dataset):
+    def __init__(self, image_paths, mask_paths, size: int = 512):
+        if len(image_paths) != len(mask_paths):
+            raise ValueError("image_paths 与 mask_paths 数量不一致")
+        self.image_paths = list(image_paths)
+        self.mask_paths = list(mask_paths)
+        self.size = size
+
+    def __len__(self) -> int:
+        return len(self.image_paths)
+
+    def __getitem__(self, index: int):
+        image = cv2.imread(str(self.image_paths[index]))
+        mask = cv2.imread(str(self.mask_paths[index]), cv2.IMREAD_GRAYSCALE)
+        if image is None or mask is None:
+            raise FileNotFoundError(f"无法读取 {self.image_paths[index]}")
+        image = cv2.resize(image, (self.size, self.size), interpolation=cv2.INTER_LINEAR)
+        mask = cv2.resize(mask, (self.size, self.size), interpolation=cv2.INTER_NEAREST)
+        rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+        image_tensor = torch.from_numpy(np.transpose(rgb, (2, 0, 1))).float()
+        mask_tensor = torch.from_numpy(mask.astype(np.int64))
+        return image_tensor, mask_tensor
