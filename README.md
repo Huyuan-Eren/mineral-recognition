@@ -86,6 +86,12 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)。
 
+前端联调（无需真实模型）可用假分割器启动 8001：
+
+```bash
+.venv\Scripts\python.exe scripts/serve_mock.py
+```
+
 ## 声明
 
 本项目输出仅供教学与科研辅助，**不替代专业岩矿鉴定**，不用于矿产勘探或工程决策。
