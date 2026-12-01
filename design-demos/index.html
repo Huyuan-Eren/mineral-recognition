@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>初审设计稿 · 三版对比</title>
+<title>初审设计稿 · 四版对比</title>
 <style>
 :root{
   --bg:#F4F5F2; --ink:#1B211E; --muted:#6A736D; --line:rgba(27,33,30,.14);
@@ -18,10 +18,14 @@ header{border-bottom:2px solid var(--ink);padding-bottom:16px;display:flex;justi
 h1{font-family:var(--serif);font-size:30px;margin:0;letter-spacing:.04em}
 header p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 .meta{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;line-height:1.9;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
-.card{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:32px;margin-top:34px}
+.card{display:flex;flex-direction:column;gap:12px;position:relative}
+.card.pick{outline:2px solid #167F83;outline-offset:10px;padding:2px}
+.badge{position:absolute;top:-14px;left:-2px;z-index:2;font-family:var(--mono);font-size:10px;letter-spacing:.12em;background:#167F83;color:#fff;padding:5px 9px}
 .preview{position:relative;border:1px solid var(--line);background:#fff;overflow:hidden;aspect-ratio:16/10}
-.preview iframe{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:top left;transform:scale(.34)}
+.preview iframe{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:top left;transform:scale(.42)}
+.preview.tall{aspect-ratio:1440/1250}
+.preview.tall iframe{height:1250px}
 .tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted)}
 .title{font-family:var(--serif);font-size:21px;margin:0}
 .desc{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
@@ -31,8 +35,14 @@ header p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 a.btn{font-size:12px;text-decoration:none;color:var(--bg);background:var(--ink);padding:7px 12px;border:1px solid var(--ink)}
 a.btn.ghost{background:transparent;color:var(--ink)}
 footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;line-height:1.8;color:var(--muted)}
-@media (max-width:1100px){.grid{grid-template-columns:1fr}.preview iframe{transform:scale(.62)}}
-@media (max-width:700px){.wrap{padding:22px 18px 48px}.preview iframe{transform:scale(.34)}}
+@media (max-width:1100px){
+  .grid{grid-template-columns:1fr}
+  .preview iframe{transform:scale(.62)}
+}
+@media (max-width:700px){
+  .wrap{padding:22px 18px 48px}
+  .preview iframe{transform:scale(.24)}
+}
 </style>
 </head>
 <body>
@@ -40,14 +50,24 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-si
   <header>
     <div>
       <h1>岩石薄片智能分析 · 初审设计稿</h1>
-      <p>三版同内容对比：上传/拍照 · 目镜视域 · 矿物含量 · 岩石定名 · 知识卡片</p>
+      <p>四版同内容对比：上传/拍照 · 目镜视域 · 矿物含量 · 岩石定名 · 知识卡片</p>
     </div>
     <div class="meta">2026-12-01<br>DEMO DATA · 未接入模型</div>
   </header>
 
   <div class="grid">
+    <article class="card pick">
+      <div class="badge">当前推荐 · A+C 混合</div>
+      <div class="preview tall"><iframe src="H-hybrid.html" title="方案 H 混合预览" loading="lazy"></iframe></div>
+      <div class="tag">方案 H · 混合</div>
+      <h2 class="title">标本册 + 含量台账</h2>
+      <p class="desc">保留 A 的圆形目镜与右栏阅读顺序，底部加入 C 的整幅台账：累计条 + 大字号百分比。既有记忆点，也便于评委快速核对含量。</p>
+      <div class="swatches"><i style="background:#167F83"></i><i style="background:#C09A3E"></i><i style="background:#A8437E"></i><i style="background:#7A8FA6"></i><i style="background:#EDF1EF"></i></div>
+      <div class="actions"><a class="btn" href="H-hybrid.html">打开方案 H</a></div>
+    </article>
+
     <article class="card">
-      <div class="preview"><iframe src="A-atlas.html" title="方案 A 标本册预览" loading="lazy"></iframe></div>
+      <div class="preview tall"><iframe src="A-atlas.html" title="方案 A 标本册预览" loading="lazy"></iframe></div>
       <div class="tag">方案 A · 浅色学术</div>
       <h2 class="title">镜下标本册</h2>
       <p class="desc">圆形目镜视域 + 十字丝，右栏按「定名 → 含量 → 卡片」阅读。浅底在投影和打印下都稳定。</p>
@@ -56,7 +76,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-si
     </article>
 
     <article class="card">
-      <div class="preview"><iframe src="B-observatory.html" title="方案 B 暗室观测台预览" loading="lazy"></iframe></div>
+      <div class="preview tall"><iframe src="B-observatory.html" title="方案 B 暗室观测台预览" loading="lazy"></iframe></div>
       <div class="tag">方案 B · 深色观测</div>
       <h2 class="title">暗室观测台</h2>
       <p class="desc">近黑底衬托干涉色，圆形视域外圈用干涉色环。投影冲击力最强，适合暗场答辩。</p>
@@ -65,7 +85,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-si
     </article>
 
     <article class="card">
-      <div class="preview"><iframe src="C-archive.html" title="方案 C 鉴定档案预览" loading="lazy"></iframe></div>
+      <div class="preview tall"><iframe src="C-archive.html" title="方案 C 鉴定档案预览" loading="lazy"></iframe></div>
       <div class="tag">方案 C · 档案排版</div>
       <h2 class="title">鉴定档案</h2>
       <p class="desc">矩形扫描视野 + 标尺 + 档案表；下方按含量排序的矿物台账，信息密度最高。</p>
