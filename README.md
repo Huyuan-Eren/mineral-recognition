@@ -63,6 +63,27 @@ models/      ONNX 模型与类别表
 docs/        设计文档与采集 SOP
 ```
 
+## 本地运行
+
+需要 Python 3.11–3.13（3.14 暂无 pydantic-core 预编译轮子）。
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+打开 `http://127.0.0.1:8000/`；Windows 也可双击 `demo.cmd`。
+
+当前可用接口：
+
+- `GET /health`
+- `GET /api/minerals`、`GET /api/minerals/{key}`
+- `POST /api/classify-rock`，请求体 `{"ratios": {"quartz": 0.42, "feldspar": 0.31}}`
+
+分割模型尚未接入：`frontend/` 内的识别结果为演示数据。
+
 ## 声明
 
 本项目输出仅供教学与科研辅助，**不替代专业岩矿鉴定**，不用于矿产勘探或工程决策。
