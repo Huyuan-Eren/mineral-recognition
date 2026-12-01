@@ -55,3 +55,6 @@ node_modules/
 
 # --- Design draft screenshots ---
 design-demos/_shots/
+
+# --- Print build artifacts (PDF itself is kept) ---
+docs/_print/
