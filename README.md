@@ -76,6 +76,12 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 打开 `http://127.0.0.1:8000/`；Windows 也可双击 `demo.cmd`。
 
+开发分支使用 `dev.cmd` 启动：后端带 `--reload`，修改 `backend/` 代码会自动重启；前端是静态文件，保存后刷新页面即可。`main` 分支保持初审演示版冻结。
+
+```bash
+dev.cmd
+```
+
 当前可用接口：
 
 - `GET /health`
