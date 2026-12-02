@@ -105,7 +105,7 @@ Kaggle 已预装 PyTorch，只需补项目依赖：
   --train-manifest data/processed/train.csv \
   --val-manifest data/processed/val.csv \
   --num-classes 11 \
-  --epochs 40 \
+  --epochs 80 \
   --batch-size 8 \
   --size 512 \
   --num-workers 2 \
@@ -122,7 +122,8 @@ saved best model
 说明：
 
 - 第一轮会下载 EfficientNet 预训练权重，多等 30–60 秒；
-- 47 张训练图，指标波动大，40 轮只是起点；
+- 默认启用训练增强与逆频率类别权重，学习率余弦退火；想复现旧基线加 `--no-augment --class-weights none --epochs 40`；
+- 47 张训练图，指标波动大，80 轮是这一版的上限，先看曲线；
 - 训练期间不要关闭浏览器后不管：交互会话长时间空闲会被回收，且 GPU 时间照常消耗。不用 GPU 时把 Accelerator 切回 None 或手动 **Stop Session**。
 
 ## 7. 导出 ONNX 并校验（约 2–3 分钟）

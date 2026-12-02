@@ -98,7 +98,7 @@ os.makedirs('/content/drive/MyDrive/mineral_ckpt', exist_ok=True)
   --train-manifest data/processed/train.csv \
   --val-manifest data/processed/val.csv \
   --num-classes 11 \
-  --epochs 40 \
+  --epochs 80 \
   --batch-size 8 \
   --size 512 \
   --num-workers 2 \
@@ -113,6 +113,8 @@ saved best model
 ```
 
 第一轮会下载 EfficientNet 预训练权重，慢 30–60 秒属正常；之后每轮约 10–20 秒。
+
+> 默认启用训练增强（翻转/旋转/颜色抖动）与逆频率类别权重，学习率余弦退火。想复现旧基线可加 `--no-augment --class-weights none --epochs 40`。
 
 > 47 张训练图很少，指标会波动。40 轮是起点，不要用单次结果下结论。
 
