@@ -49,3 +49,18 @@ def test_dataset_reads_chinese_filenames(tmp_path):
     image, mask = dataset[0]
     assert tuple(image.shape) == (3, 16, 16)
     assert tuple(mask.shape) == (16, 16)
+
+
+def test_train_augmentation_keeps_shapes_and_labels(tmp_path):
+    image_path = tmp_path / "a.png"
+    mask_path = tmp_path / "a_m.png"
+    cv2.imwrite(str(image_path), np.full((64, 64, 3), 150, dtype=np.uint8))
+    mask = np.zeros((64, 64), dtype=np.uint8)
+    mask[:, 32:] = 1
+    cv2.imwrite(str(mask_path), mask)
+
+    dataset = ThinSectionDataset([image_path], [mask_path], size=32, train=True)
+    image, augmented_mask = dataset[0]
+    assert tuple(image.shape) == (3, 32, 32)
+    assert tuple(augmented_mask.shape) == (32, 32)
+    assert set(augmented_mask.unique().tolist()) <= {0, 1}

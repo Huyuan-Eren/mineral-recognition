@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader
 
 import segmentation_models_pytorch as smp
 
+from training.class_balance import compute_class_weights
 from training.dataset import ThinSectionDataset
 from training.evaluate import confusion_matrix, mean_iou
 
@@ -48,6 +49,8 @@ def main() -> None:
     parser.add_argument("--arch", choices=["unet", "deeplabv3plus"], default="unet")
     parser.add_argument("--no-pretrained", action="store_true")
     parser.add_argument("--loss", choices=["ce_dice", "ce"], default="ce_dice")
+    parser.add_argument("--no-augment", action="store_true")
+    parser.add_argument("--class-weights", choices=["auto", "none"], default="auto")
     parser.add_argument("--epochs", default=30, type=int)
     parser.add_argument("--batch-size", default=8, type=int)
     parser.add_argument("--size", default=512, type=int)
@@ -59,7 +62,9 @@ def main() -> None:
     train_images, train_masks = load_split(args.train_manifest)
     val_images, val_masks = load_split(args.val_manifest)
     train_loader = DataLoader(
-        ThinSectionDataset(train_images, train_masks, args.size),
+        ThinSectionDataset(
+            train_images, train_masks, args.size, train=not args.no_augment
+        ),
         batch_size=args.batch_size,
         shuffle=True,
         num_workers=args.num_workers,
@@ -71,9 +76,17 @@ def main() -> None:
     )
 
     model = build_model(args.arch, args.num_classes, not args.no_pretrained).to(device)
-    ce = torch.nn.CrossEntropyLoss()
+    weight_tensor = None
+    if args.class_weights == "auto":
+        weights = compute_class_weights(train_masks, args.num_classes)
+        print("class_weights=" + ",".join(f"{w:.3f}" for w in weights), flush=True)
+        weight_tensor = torch.tensor(weights, dtype=torch.float32, device=device)
+    ce = torch.nn.CrossEntropyLoss(weight=weight_tensor)
     dice = smp.losses.DiceLoss(mode="multiclass")
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=args.epochs
+    )
 
     best = -1.0
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -92,6 +105,7 @@ def main() -> None:
             optimizer.step()
             running += loss.item()
         score = evaluate(model, val_loader, args.num_classes, device)
+        scheduler.step()
         print(
             f"epoch={epoch} loss={running / len(train_loader):.4f} val_mIoU={score:.4f}",
             flush=True,
