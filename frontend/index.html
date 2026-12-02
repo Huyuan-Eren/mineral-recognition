@@ -125,7 +125,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
     <div class="meta">
       样品 <b>CDUT-2026-014</b><br>
       石英砂岩薄片 · 10× 物镜<br>
-      <b>演示数据 · 未接入模型</b>
+      <b id="modeTag">演示数据 · 演示模式</b>
     </div>
   </header>
   <div class="levy" aria-hidden="true"></div>
@@ -161,9 +161,9 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
           <button class="view on" data-view="overlay" type="button">分割叠加</button>
           <button class="view" data-view="mask" type="button">掩膜</button>
         </div>
-        <div class="legend">
+        <div class="legend" id="legend">
           <span><i style="background:#167F83"></i>石英</span>
-          <span><i style="background:#C09A3E"></i>长石</span>
+          <span><i style="background:#C09A3E"></i>斜长石</span>
           <span><i style="background:#A8437E"></i>黑云母</span>
           <span><i style="background:#7A8FA6"></i>白云母</span>
           <span><i style="background:#3A3F3C"></i>不透明</span>
@@ -186,7 +186,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
       <p class="trace-label">定名依据</p>
       <div class="trace" id="trace">
         <code>quartz 0.42 ≥ 0.40</code>
-        <code>feldspar 0.31 ∈ [0.10, 0.50]</code>
+        <code>plagioclase 0.31 ∈ [0.10, 0.50]</code>
       </div>
 
       <h2>矿物组成</h2>
@@ -197,7 +197,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
       <p class="kb-status" id="kbStatus">知识库 · 读取中…</p>
       <div class="cards" id="cards"></div>
 
-      <p class="fine">本页为设计稿：结果为演示数据，未接入分割模型。薄片照片：Michael C. Rygel / <a href="https://commons.wikimedia.org/wiki/File:200708-1_qtzarem_silicacemt_50x_PPL.jpg">Wikimedia Commons</a> / CC BY-SA 4.0；另一张同源 XPL 照片同作者同许可。</p>
+      <p class="fine" id="finePrint">本页为设计稿：结果为演示数据。薄片照片：Michael C. Rygel / <a href="https://commons.wikimedia.org/wiki/File:200708-1_qtzarem_silicacemt_50x_PPL.jpg">Wikimedia Commons</a> / CC BY-SA 4.0；另一张同源 XPL 照片同作者同许可。</p>
     </section>
   </main>
 
@@ -215,7 +215,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
 const DATA = {
   minerals: [
     {key:"quartz", zh:"石英", en:"QUARTZ", ratio:0.42, color:"#167F83", formula:"SiO₂", hardness:"7", cleavage:"无解理", luster:"玻璃光泽", optical:"无色，正低突起，一级灰白干涉色"},
-    {key:"feldspar", zh:"长石", en:"FELDSPAR", ratio:0.31, color:"#C09A3E", formula:"(K,Na,Ca)AlSi₃O₈", hardness:"6–6.5", cleavage:"两组完全", luster:"玻璃光泽", optical:"无色，负低突起，常见聚片双晶"},
+    {key:"plagioclase", zh:"斜长石", en:"PLAGIOCLASE", ratio:0.31, color:"#C09A3E", formula:"(Na,Ca)AlSi₃O₈", hardness:"6–6.5", cleavage:"两组完全", luster:"玻璃光泽", optical:"无色，负低突起，常见聚片双晶"},
     {key:"biotite", zh:"黑云母", en:"BIOTITE", ratio:0.12, color:"#A8437E", formula:"K(Mg,Fe)₃AlSi₃O₁₀(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", luster:"玻璃—珍珠光泽", optical:"深褐色多色性，平行消光"},
     {key:"muscovite", zh:"白云母", en:"MUSCOVITE", ratio:0.09, color:"#7A8FA6", formula:"KAl₂(AlSi₃O₁₀)(OH)₂", hardness:"2.5–3", cleavage:"一组极完全", luster:"珍珠或丝绢光泽", optical:"无色，正中突起，平行消光"},
     {key:"opaque", zh:"不透明矿物", en:"OPAQUE", ratio:0.06, color:"#3A3F3C", formula:"—", hardness:"—", cleavage:"—", luster:"—", optical:"单偏光下不透明，反射光下金属光泽"}
@@ -238,6 +238,11 @@ function renderComposition(items) {
       <div class="zh">${m.zh}</div>
       <div class="en">${m.en}</div>
     </div>`).join("");
+  const legend = document.getElementById("legend");
+  if (legend) {
+    legend.innerHTML = rows.map(m =>
+      `<span><i style="background:${m.color}"></i>${m.zh}</span>`).join("");
+  }
 }
 
 function renderCards(items) {
@@ -256,8 +261,11 @@ function renderCards(items) {
 
 function renderRock(name, confidence, trace) {
   document.getElementById("rockName").textContent = name;
-  document.getElementById("rockConf").textContent =
-    confidence === null || confidence === undefined ? "" : Number(confidence).toFixed(2);
+  const showConfidence =
+    confidence !== null && confidence !== undefined && Number(confidence) > 0;
+  document.getElementById("rockConf").textContent = showConfidence
+    ? Number(confidence).toFixed(2)
+    : "";
   document.getElementById("trace").innerHTML = (trace || [])
     .map(line => `<code>${line}</code>`).join("");
 }
@@ -288,13 +296,15 @@ function applyDemo() {
   realMode = false;
   renderComposition(DATA.minerals);
   renderCards(demoCardItems());
-  renderRock("长石石英砂岩", 0.73, ["quartz 0.42 ≥ 0.40", "feldspar 0.31 ∈ [0.10, 0.50]"]);
+  renderRock("长石石英砂岩", 0.73, ["quartz 0.42 ≥ 0.40", "plagioclase 0.31 ∈ [0.10, 0.50]"]);
   document.getElementById("fieldImg").src = "assets/img/ppl-quartz.jpg";
   document.getElementById("polTag").textContent = "PPL";
   const fieldElement = document.getElementById("field");
   fieldElement.classList.remove("real", "view-orig", "view-mask");
   fieldElement.classList.add("view-overlay");
   document.getElementById("sourceTag").textContent = "演示数据";
+  document.getElementById("modeTag").textContent = "演示数据 · 演示模式";
+  finePrint.innerHTML = demoFineHtml;
   showQuality([]);
   document.querySelectorAll(".pol").forEach(btn => {
     btn.disabled = false;
@@ -307,7 +317,7 @@ function applyDemo() {
 
 function applyPrediction(data) {
   const byKey = Object.fromEntries((data.minerals || []).map(m => [m.key, m]));
-  const items = (data.segments || []).filter(s => s.ratio > 0).map(s => {
+  const items = (data.segments || []).filter(s => s.ratio >= 0.005).map(s => {
     const card = byKey[s.class];
     return {
       zh: card ? card.name_zh : s.class,
@@ -317,7 +327,10 @@ function applyPrediction(data) {
     };
   });
   renderComposition(items);
-  renderCards((data.minerals || []).map(m => ({
+  const visibleKeys = new Set(
+    (data.segments || []).filter(s => s.ratio >= 0.005).map(s => s.class)
+  );
+  renderCards((data.minerals || []).filter(m => visibleKeys.has(m.key)).map(m => ({
     zh: m.name_zh, en: m.name_en.toUpperCase(), formula: m.formula,
     hardness: m.hardness, cleavage: m.cleavage, luster: m.luster, optical: m.optical
   })));
@@ -333,6 +346,9 @@ function applyPrediction(data) {
   }
   document.querySelectorAll(".pol").forEach(btn => { btn.disabled = true; });
   document.getElementById("sourceTag").textContent = "接口结果";
+  document.getElementById("modeTag").textContent = "接口结果 · 模型已加载";
+  finePrint.textContent =
+    "本次结果为接口真实推理输出，仅供教学辅助，不替代专业岩矿鉴定。图像由本地上传，仅用于本次分析。";
   showQuality([]);
   realMode = true;
 }
@@ -358,6 +374,8 @@ const field = document.getElementById("field");
 const fieldImg = document.getElementById("fieldImg");
 const polTag = document.getElementById("polTag");
 const status = document.getElementById("status");
+const finePrint = document.getElementById("finePrint");
+const demoFineHtml = finePrint ? finePrint.innerHTML : "";
 
 document.querySelectorAll(".pol").forEach(btn => btn.addEventListener("click", () => {
   document.querySelectorAll(".pol").forEach(b => b.classList.toggle("on", b === btn));

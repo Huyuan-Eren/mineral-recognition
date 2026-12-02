@@ -1,4 +1,10 @@
-from backend.app.services.rock_naming import classify_rock
+import pytest
+
+from backend.app.services.rock_naming import (
+    DEFAULT_RULES_PATH,
+    classify_rock,
+    load_rules,
+)
 
 RULES = {
     "fallback_name": "仅矿物含量（未达定名条件）",
@@ -33,3 +39,10 @@ def test_fallback_when_nothing_matches():
     assert verdict.name == "仅矿物含量（未达定名条件）"
     assert verdict.confidence == 0.0
     assert verdict.rule_trace == []
+
+
+def test_default_rules_match_dataset_class_keys():
+    rules = load_rules(DEFAULT_RULES_PATH)
+    verdict = classify_rock({"quartz": 0.45, "plagioclase": 0.2}, rules)
+    assert verdict.name == "长石石英砂岩（推测）"
+    assert verdict.confidence == pytest.approx(0.65)

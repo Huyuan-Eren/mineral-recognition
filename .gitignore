@@ -20,14 +20,15 @@ env/
 *.pth
 *.ckpt
 *.safetensors
+*.onnx
 checkpoints/
 runs/
 wandb/
 lightning_logs/
 
 # --- Datasets (download locally, never commit) ---
-data/
-datasets/
+/data/
+/datasets/
 /Rock slice data and labels/
 *.zip
 *.tar.gz
