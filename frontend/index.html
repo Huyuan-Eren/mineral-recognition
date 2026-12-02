@@ -204,7 +204,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
   <section class="ledger">
     <div class="ledger-head">
       <h2>矿物含量 · MODAL ABUNDANCE</h2>
-      <span>合计 100% · 按体积分数示意</span>
+      <span id="ledgerNote">合计 100% · 按体积分数示意</span>
     </div>
     <div class="cum" id="cum" aria-hidden="true"></div>
     <div class="ledger-grid" id="ledger"></div>
@@ -304,6 +304,7 @@ function applyDemo() {
   fieldElement.classList.add("view-overlay");
   document.getElementById("sourceTag").textContent = "演示数据";
   document.getElementById("modeTag").textContent = "演示数据 · 演示模式";
+  document.getElementById("ledgerNote").textContent = "合计 100% · 按体积分数示意";
   finePrint.innerHTML = demoFineHtml;
   showQuality([]);
   document.querySelectorAll(".pol").forEach(btn => {
@@ -317,7 +318,8 @@ function applyDemo() {
 
 function applyPrediction(data) {
   const byKey = Object.fromEntries((data.minerals || []).map(m => [m.key, m]));
-  const items = (data.segments || []).filter(s => s.ratio >= 0.005).map(s => {
+  const allSegments = data.segments || [];
+  const items = allSegments.filter(s => s.ratio >= 0.005).map(s => {
     const card = byKey[s.class];
     return {
       zh: card ? card.name_zh : s.class,
@@ -326,7 +328,18 @@ function applyPrediction(data) {
       color: s.color
     };
   });
+  const identified = allSegments.reduce((sum, s) => sum + s.ratio, 0);
+  const backgroundRatio = Math.max(0, 1 - identified);
+  if (backgroundRatio >= 0.005) {
+    items.push({
+      zh: "背景/未识别",
+      en: "BACKGROUND",
+      ratio: backgroundRatio,
+      color: "#C9CEC9"
+    });
+  }
   renderComposition(items);
+  document.getElementById("ledgerNote").textContent = "含背景/未识别 · 按像素占比，四舍五入";
   const visibleKeys = new Set(
     (data.segments || []).filter(s => s.ratio >= 0.005).map(s => s.class)
   );
