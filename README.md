@@ -84,7 +84,7 @@ uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 分割模型尚未接入：`frontend/` 内的识别结果为演示数据。
 
-训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)。
+训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)；没有 Google 账号时可走 [docs/kaggle-training-guide.md](docs/kaggle-training-guide.md)。
 
 前端联调（无需真实模型）可用假分割器启动 8001：
 

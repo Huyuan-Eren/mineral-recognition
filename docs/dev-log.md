@@ -443,7 +443,8 @@ outputs [('logits', ['batch', 2, 'batch', 'Convlogits_dim_3'])]
 - 修复路径可移植性：转换器写 manifest 时统一为**相对 POSIX 路径**（原先 Windows 反斜杠会导致 Colab/Linux 全部找不到文件）；
 - `scripts/make_colab_bundle.py`：只收集训练必需内容——`training/` 代码、类别配置、`class_names.json`、三份划分 CSV、71 对图片与 mask；不包含原始 JSON、前端、后端；
 - 实测包体：162 个文件、71 对数据、**94.2MB**；
-- 分步指南：`docs/colab-training-guide.md`，覆盖 T4 运行时、上传/解压、依赖、训练、导出、校验、回传、常见问题。
+- 分步指南：`docs/colab-training-guide.md`，覆盖 T4 运行时、上传/解压、依赖、训练、导出、校验、回传、常见问题；
+- Kaggle 版：`docs/kaggle-training-guide.md`，用私有 Dataset + Add Input 挂载 94MB 训练包，覆盖手机验证、T4 ×2、Internet 开关与产物下载时机。
 
 **关键决策**：
 
