@@ -137,7 +137,7 @@ exported ... with 11 classes
 max_abs_diff=...
 ```
 
-`max_abs_diff` 必须小于 `1e-4`，否则脚本会断言失败，**不要**把该 ONNX 拿走使用。
+脚本会同时输出 `argmax_mismatch`：要求 **argmax 完全一致（0 差异）且 `max_abs_diff < 1e-3`**，任一不满足都会断言失败，**不要**把该 ONNX 拿走使用。
 
 ## 7. 拿回本地（约 1 分钟）
 

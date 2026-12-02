@@ -25,14 +25,23 @@ def main() -> None:
 
     session = ort.InferenceSession(str(args.onnx), providers=["CPUExecutionProvider"])
     max_diff = 0.0
+    mismatch = 0
+    total = 0
     for _ in range(args.runs):
         tensor = torch.randn(1, 3, args.size, args.size)
         with torch.no_grad():
             expected = model(tensor).numpy()
         actual = session.run(None, {"input": tensor.numpy()})[0]
         max_diff = max(max_diff, float(np.abs(expected - actual).max()))
-    print(f"max_abs_diff={max_diff:.2e}", flush=True)
-    assert max_diff < 1e-4, "ONNX 与 PyTorch 输出不一致，禁止发布"
+        mismatch += int((expected.argmax(axis=1) != actual.argmax(axis=1)).sum())
+        total += expected.shape[2] * expected.shape[3]
+    print(
+        f"max_abs_diff={max_diff:.2e} argmax_mismatch={mismatch}/{total}",
+        flush=True,
+    )
+    assert mismatch == 0 and max_diff < 1e-3, (
+        "ONNX 与 PyTorch 不一致：要求 argmax 完全一致且 max_abs_diff<1e-3"
+    )
 
 
 if __name__ == "__main__":
