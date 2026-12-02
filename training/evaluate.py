@@ -26,3 +26,14 @@ def mean_iou(cm: np.ndarray) -> float:
 def pixel_accuracy(cm: np.ndarray) -> float:
     total = cm.sum()
     return float(np.diag(cm).sum() / total) if total else 0.0
+
+
+def format_report(cm: np.ndarray, class_names: list[str]) -> str:
+    values = iou_per_class(cm)
+    lines = [f"{'class':<24}{'IoU':>8}{'pixels':>10}"]
+    for index, name in enumerate(class_names):
+        iou = "nan" if np.isnan(values[index]) else f"{values[index]:.3f}"
+        lines.append(f"{name:<24}{iou:>8}{int(cm[index].sum()):>10}")
+    lines.append(f"{'mIoU':<24}{mean_iou(cm):>8.3f}")
+    lines.append(f"{'pixel_acc':<24}{pixel_accuracy(cm):>8.3f}")
+    return "\n".join(lines)
