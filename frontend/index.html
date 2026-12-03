@@ -234,6 +234,21 @@ const DATA = {
 
 let knowledgeBook = null;
 let realMode = false;
+let realOriginalUrl = null;
+let realOverlayUrl = null;
+
+function applyView(mode) {
+  document.querySelectorAll(".view").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.view === mode);
+  });
+  const fieldElement = document.getElementById("field");
+  fieldElement.classList.remove("view-orig", "view-overlay", "view-mask");
+  fieldElement.classList.add("view-" + mode);
+  if (realMode) {
+    const img = document.getElementById("fieldImg");
+    img.src = mode === "orig" ? realOriginalUrl : realOverlayUrl;
+  }
+}
 
 function renderComposition(items) {
   const rows = items.filter(m => m.ratio > 0);
@@ -315,14 +330,17 @@ function demoCardItems() {
 
 function applyDemo() {
   realMode = false;
+  if (realOriginalUrl) {
+    URL.revokeObjectURL(realOriginalUrl);
+  }
+  realOriginalUrl = null;
+  realOverlayUrl = null;
   renderComposition(DATA.minerals);
   renderCards(demoCardItems());
   renderRock("长石石英砂岩", 0.73, ["quartz 0.42 ≥ 0.40", "plagioclase 0.31 ∈ [0.10, 0.50]"]);
   document.getElementById("fieldImg").src = "assets/img/ppl-quartz.jpg";
   document.getElementById("polTag").textContent = "PPL";
-  const fieldElement = document.getElementById("field");
-  fieldElement.classList.remove("real", "view-orig", "view-mask");
-  fieldElement.classList.add("view-overlay");
+  document.getElementById("field").classList.remove("real");
   document.getElementById("sourceTag").textContent = "演示数据";
   document.getElementById("modeTag").textContent = "演示数据 · 演示模式";
   document.getElementById("ledgerNote").textContent = "合计 100% · 按体积分数示意";
@@ -332,12 +350,10 @@ function applyDemo() {
     btn.disabled = false;
     btn.classList.toggle("on", btn.dataset.pol === "ppl");
   });
-  document.querySelectorAll(".view").forEach(btn => {
-    btn.classList.toggle("on", btn.dataset.view === "overlay");
-  });
+  applyView("overlay");
 }
 
-function applyPrediction(data) {
+function applyPrediction(data, objectUrl) {
   const byKey = Object.fromEntries((data.minerals || []).map(m => [m.key, m]));
   const allSegments = data.segments || [];
   const confidenceByKey = Object.fromEntries(
@@ -401,8 +417,16 @@ function applyPrediction(data) {
     rock ? rock.rule_trace : []
   );
   if (data.overlay_url) {
-    document.getElementById("fieldImg").src = data.overlay_url;
+    if (realOriginalUrl && realOriginalUrl !== objectUrl) {
+      URL.revokeObjectURL(realOriginalUrl);
+    }
+    realOriginalUrl = objectUrl;
+    realOverlayUrl = data.overlay_url;
     document.getElementById("field").classList.add("real");
+    realMode = true;
+    applyView("overlay");
+  } else if (objectUrl) {
+    document.getElementById("fieldImg").src = objectUrl;
   }
   document.querySelectorAll(".pol").forEach(btn => { btn.disabled = true; });
   document.getElementById("sourceTag").textContent = "接口结果";
@@ -445,12 +469,11 @@ document.querySelectorAll(".pol").forEach(btn => btn.addEventListener("click", (
 }));
 
 document.querySelectorAll(".view").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll(".view").forEach(b => b.classList.toggle("on", b === btn));
-  field.classList.remove("view-orig", "view-overlay", "view-mask");
-  field.classList.add("view-" + btn.dataset.view);
+  applyView(btn.dataset.view);
 }));
 
 async function analyze(blob) {
+  const objectUrl = URL.createObjectURL(blob);
   status.textContent = "分析中…";
   field.style.filter = "blur(3px)";
   try {
@@ -464,26 +487,30 @@ async function analyze(blob) {
       data = null;
     }
     if (response.status === 503) {
+      URL.revokeObjectURL(objectUrl);
       status.textContent = "模型未加载 · 展示演示结果";
       applyDemo();
       return;
     }
     if (!response.ok || !data) {
+      URL.revokeObjectURL(objectUrl);
       status.textContent = "接口错误 · 展示演示结果";
       applyDemo();
       return;
     }
     if (!data.quality || !data.quality.ok) {
       const warnings = (data.quality && data.quality.warnings) || [];
+      URL.revokeObjectURL(objectUrl);
       applyDemo();
       document.getElementById("sourceTag").textContent = "演示数据 · 质检未通过";
       showQuality(warnings);
       status.textContent = "质检未通过 · 请重拍";
       return;
     }
-    applyPrediction(data);
+    applyPrediction(data, objectUrl);
     status.textContent = "分析完成 · 接口结果";
   } catch (error) {
+    URL.revokeObjectURL(objectUrl);
     status.textContent = "接口不可用 · 展示演示结果";
     applyDemo();
   } finally {
