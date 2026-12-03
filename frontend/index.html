@@ -154,7 +154,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
           <polygon points="54,80 65,77 67,91 55,93" fill="#3A3F3C" fill-opacity=".55" stroke="#1d211f" stroke-width=".35"/>
         </svg>
         <div class="reticle" aria-hidden="true"></div>
-        <div class="field-tag left">10× · 视域 2.0 mm</div>
+        <div class="field-tag left" id="fieldMetaLeft">10× · 视域 2.0 mm</div>
         <div class="field-tag right" id="polTag">PPL</div>
         <div class="scalebar"><i></i><span>500 μm</span></div>
       </div>
@@ -183,7 +183,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
         <span class="sample-label">示例薄片</span>
         <button class="btn ghost sample" data-src="assets/img/samples/sample_quartz.jpg" type="button">石英砂岩</button>
         <button class="btn ghost sample" data-src="assets/img/samples/sample_carbonate.jpg" type="button">鲕粒碳酸盐岩</button>
-        <span class="sample-note">来自训练数据集 · 单偏振 · CC BY-NC-SA</span>
+        <span class="sample-note">来自训练数据集 · 偏振未标注 · CC BY-NC-SA</span>
       </div>
       <video id="video" hidden playsinline></video>
       <button class="btn" id="shutter" type="button" hidden>拍摄</button>
@@ -339,6 +339,7 @@ function applyDemo() {
   renderRock("长石石英砂岩", 0.73, ["quartz 0.42 ≥ 0.40", "plagioclase 0.31 ∈ [0.10, 0.50]"]);
   document.getElementById("fieldImg").src = "assets/img/ppl-quartz.jpg";
   document.getElementById("polTag").textContent = "PPL";
+  document.getElementById("fieldMetaLeft").textContent = "10× · 视域 2.0 mm";
   document.getElementById("field").classList.remove("real");
   document.getElementById("sourceTag").textContent = "演示数据";
   document.getElementById("modeTag").textContent = "演示数据 · 演示模式";
@@ -428,6 +429,9 @@ function applyPrediction(data, objectUrl) {
     document.getElementById("fieldImg").src = objectUrl;
   }
   document.querySelectorAll(".pol").forEach(btn => { btn.disabled = true; });
+  polTag.textContent = "偏振未标注";
+  polTag.title = "数据集未提供该图的偏振元数据";
+  document.getElementById("fieldMetaLeft").textContent = "放大倍数未标注";
   document.getElementById("sourceTag").textContent = "接口结果";
   document.getElementById("modeTag").textContent = "接口结果 · 模型已加载";
   finePrint.textContent =
