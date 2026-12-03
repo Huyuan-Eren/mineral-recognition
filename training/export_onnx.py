@@ -3,6 +3,7 @@ from pathlib import Path
 
 import torch
 
+from training.bn_fuse import fuse_conv_bn
 from training.train_seg import build_model
 
 
@@ -19,6 +20,7 @@ def main() -> None:
     model = build_model(args.arch, num_classes, pretrained=False)
     model.load_state_dict(state["model"])
     model.eval()
+    fuse_conv_bn(model)
 
     dummy = torch.randn(1, 3, args.size, args.size)
     args.out.parent.mkdir(parents=True, exist_ok=True)
