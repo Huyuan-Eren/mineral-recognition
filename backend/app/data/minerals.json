@@ -28,5 +28,9 @@
   {"key": "tourmaline", "name_zh": "电气石", "name_en": "Tourmaline", "formula": "(Na,Ca)(Mg,Fe,Al)₃Al₆(BO₃)₃Si₆O₁₈(OH)₄", "hardness": "7-7.5", "cleavage": "无解理", "luster": "玻璃光泽", "optical": "多色性显著，正高突起，平行消光", "occurrence": "花岗伟晶岩"},
   {"key": "epidote", "name_zh": "绿帘石", "name_en": "Epidote", "formula": "Ca₂(Al,Fe)₃(Si₂O₇)(SiO₄)O(OH)", "hardness": "6-7", "cleavage": "一组完全解理", "luster": "玻璃光泽", "optical": "黄绿色多色性，正高突起，二至三级干涉色", "occurrence": "低级变质岩、热液蚀变"},
   {"key": "serpentine", "name_zh": "蛇纹石", "name_en": "Serpentine", "formula": "Mg₃Si₂O₅(OH)₄", "hardness": "2.5-4", "cleavage": "解理差", "luster": "油脂或丝绢光泽", "optical": "无色至淡绿，低突起，干涉色低", "occurrence": "超基性岩蚀变"},
-  {"key": "siderite", "name_zh": "菱铁矿", "name_en": "Siderite", "formula": "FeCO₃", "hardness": "3.5-4.5", "cleavage": "三组完全解理", "luster": "玻璃或珍珠光泽", "optical": "无色至淡黄，高级白干涉色，菱面体解理", "occurrence": "沉积与热液矿床"}
+  {"key": "siderite", "name_zh": "菱铁矿", "name_en": "Siderite", "formula": "FeCO₃", "hardness": "3.5-4.5", "cleavage": "三组完全解理", "luster": "玻璃或珍珠光泽", "optical": "无色至淡黄，高级白干涉色，菱面体解理", "occurrence": "沉积与热液矿床"},
+  {"key": "hornblende", "name_zh": "普通角闪石", "name_en": "Hornblende", "formula": "Ca₂(Mg,Fe)₅Si₈O₂₂(OH)₂", "hardness": "5-6", "cleavage": "两组约 124° 解理", "luster": "玻璃光泽", "optical": "绿色多色性，正高突起，斜消光", "occurrence": "闪长岩、角闪岩、片麻岩"},
+  {"key": "microcline", "name_zh": "微斜长石", "name_en": "Microcline", "formula": "KAlSi₃O₈", "hardness": "6-6.5", "cleavage": "两组完全解理", "luster": "玻璃光泽", "optical": "无色，负低突起，格子双晶", "occurrence": "花岗岩、伟晶岩"},
+  {"key": "orthoclase", "name_zh": "正长石", "name_en": "Orthoclase", "formula": "KAlSi₃O₈", "hardness": "6", "cleavage": "两组完全解理", "luster": "玻璃光泽", "optical": "无色，负低突起，卡氏双晶", "occurrence": "酸性岩浆岩"},
+  {"key": "anhydrite", "name_zh": "硬石膏", "name_en": "Anhydrite", "formula": "CaSO₄", "hardness": "3-3.5", "cleavage": "三组完全解理", "luster": "玻璃或珍珠光泽", "optical": "无色，正低突起，高级白干涉色", "occurrence": "蒸发岩"}
 ]

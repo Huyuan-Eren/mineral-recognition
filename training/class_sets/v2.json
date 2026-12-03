@@ -1,0 +1,24 @@
+{
+  "version": "v2",
+  "labels": {
+    "Quartz": "quartz",
+    "Calcite": "calcite",
+    "Muscovite": "muscovite",
+    "Plagioclase": "plagioclase",
+    "Dolomite": "dolomite",
+    "Olivine": "olivine",
+    "Kaolinite": "kaolinite",
+    "Glauconite": "glauconite",
+    "Glauconite Matrix": "glauconite",
+    "Andalusite": "andalusite",
+    "Cordierite": "cordierite",
+    "Siderite": "siderite",
+    "Hornblende": "hornblende",
+    "Pyroxene": "pyroxene",
+    "Biotite": "biotite",
+    "Biotite Matrix": "biotite",
+    "Microcline": "microcline",
+    "Orthoclase": "orthoclase",
+    "Anhydrite": "anhydrite"
+  }
+}
