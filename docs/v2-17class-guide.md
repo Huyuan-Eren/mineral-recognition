@@ -1,0 +1,123 @@
+# v2 · 17 类矿物训练指南
+
+目标：在 v1（10 类）基础上，把数据集里所有可用的**矿物**标签都纳入类别集，尽可能提高矿物覆盖度。
+
+## 0. 类别与样本
+
+| 类别 | 多边形 | 图数 |
+|---|---|---|
+| quartz 石英 | 1205 | 29 |
+| calcite 方解石 | 603 | 19 |
+| muscovite 白云母 | 325 | 10 |
+| siderite 菱铁矿 | 200 | **2** |
+| kaolinite 高岭石 | 180 | 5 |
+| glauconite 海绿石（含 Glauconite Matrix） | 140 | 9 |
+| plagioclase 斜长石 | 119 | 17 |
+| andalusite 红柱石 | 84 | 6 |
+| dolomite 白云石 | 78 | 10 |
+| cordierite 堇青石 | 68 | 6 |
+| olivine 橄榄石 | 61 | 7 |
+| hornblende 普通角闪石 | 50 | **3** |
+| pyroxene 辉石 | 31 | 4 |
+| biotite 黑云母（含 Biotite Matrix） | 28 | 6 |
+| microcline 微斜长石 | 16 | 9 |
+| orthoclase 正长石 | 14 | 7 |
+| anhydrite 硬石膏 | **5** | 5 |
+
+- 共 17 类矿物 + background = **18 类**；有效图 76 张；
+- 非矿物标签（Fecal pellet、Pore、Rock debris、Arenite、Argillaceous、Bauxite、Ooid、Fissure 等）统一归入背景；
+- 菱铁矿只有 2 张图、角闪石 3 张、硬石膏 5 个多边形，指标大概率很差，但为了覆盖度保留并如实报告；
+- 划分 seed 131：train 52 / val 12 / test 12，训练集覆盖全部 17 类；
+- 5 折中 fold2 缺堇青石和菱铁矿，折集成补。
+
+## 1. 训练包
+
+`training_bundle_v2_17class.zip`（101.4MB，76 对数据），已包含：
+`data/processed_v2/`（masks、manifest、split、kfold）、`models/v2/class_names.json`、更新后的训练代码。
+
+## 2. Kaggle 准备
+
+1. 上传为新的私有 Dataset（例如 `mineral-train-v2`），Add Input；
+2. 解压目录结构是 `data / models / training`，复制到 `/kaggle/temp/project`：
+
+```python
+!rm -rf /kaggle/temp/project
+!mkdir -p /kaggle/temp/project
+!cp -r /kaggle/input/datasets/<用户名>/mineral-train-v2/* /kaggle/temp/project/
+%cd /kaggle/temp/project
+!ls data/processed_v2/kfold
+```
+
+3. 装依赖、确认 GPU：
+
+```python
+!pip install -q segmentation-models-pytorch albumentations onnx onnxruntime
+import torch
+print(torch.cuda.is_available(), torch.cuda.device_count())
+```
+
+## 3. 训练 5 折（18 类，约 2.5–4 小时）
+
+```python
+import subprocess, sys
+PROJECT = "/kaggle/temp/project"
+for i in range(5):
+    subprocess.run([
+        sys.executable, "-m", "training.train_seg",
+        "--train-manifest", f"data/processed_v2/kfold/fold{i}_train.csv",
+        "--val-manifest", f"data/processed_v2/kfold/fold{i}_val.csv",
+        "--num-classes", "18",
+        "--epochs", "80", "--batch-size", "8", "--size", "512", "--num-workers", "2",
+        "--out", f"/kaggle/working/checkpoints/fold{i}.pt",
+    ], cwd=PROJECT, check=True)
+```
+
+## 4. 导出、校验、评测
+
+```python
+import os, subprocess, sys
+os.makedirs("/kaggle/working/models/ensemble", exist_ok=True)
+for i in range(5):
+    subprocess.run([
+        sys.executable, "-m", "training.export_onnx",
+        "--checkpoint", f"/kaggle/working/checkpoints/fold{i}.pt",
+        "--out", f"/kaggle/working/models/ensemble/fold{i}.onnx",
+        "--size", "512",
+    ], cwd=PROJECT, check=True)
+
+for i in range(5):
+    subprocess.run([
+        sys.executable, "-m", "training.check_onnx",
+        "--checkpoint", f"/kaggle/working/checkpoints/fold{i}.pt",
+        "--onnx", f"/kaggle/working/models/ensemble/fold{i}.onnx",
+        "--size", "512", "--runs", "5",
+        "--manifest", "data/processed_v2/test.csv",
+    ], cwd=PROJECT, check=True)
+
+subprocess.run([
+    sys.executable, "-m", "training.evaluate_ensemble",
+    "--checkpoints", *[f"/kaggle/working/checkpoints/fold{i}.pt" for i in range(5)],
+    "--manifest", "data/processed_v2/test.csv",
+    "--class-names", "data/processed_v2/class_names.json",
+    "--out", "/kaggle/working/v2_ensemble_metrics.json",
+], cwd=PROJECT, check=True)
+```
+
+## 5. 下载与本地部署
+
+```python
+!cd /kaggle/working && zip -qr v2_bundle.zip models/ensemble checkpoints v2_ensemble_metrics.json
+```
+
+本地：
+
+1. 备份 v1：`models/class_names.json` → `models/class_names_v1.json`，`models/ensemble/` 的 10 类 ONNX 移到 `models/ensemble_v1/`；
+2. 新的 `class_names.json` 换成 v2（18 类），5 个 fold ONNX 放进 `models/ensemble/`；
+3. 重启后端，`/health` 应为 `model_loaded:true`。
+
+## 6. 预期与纪律
+
+- **不要直接拿 v2 的 mIoU 和 v1 的 0.405 比**：类别从 11 变 18，背景含义也变了，指标口径不同；
+- 重点看新增类别的逐类 IoU：海绿石、正长石、黑云母、角闪石、硬石膏大概率很弱甚至为 0；
+- 测试集只在方案定稿后测一次；折间看验证集；
+- 如果某个类始终为 0，说明数据量不足，不是调参能解决，报告中如实写。
