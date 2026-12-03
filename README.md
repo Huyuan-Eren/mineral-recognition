@@ -92,7 +92,7 @@ dev.cmd
 
 集成模式：把多个 ONNX 放入 `models/ensemble/*.onnx`，后端自动平均各模型概率；删除该目录即回退单模型。当前部署 v1+v2 集成，CPU 单张约 0.64 秒。
 
-训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)；没有 Google 账号时可走 [docs/kaggle-training-guide.md](docs/kaggle-training-guide.md)。
+训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)；没有 Google 账号时可走 [docs/kaggle-training-guide.md](docs/kaggle-training-guide.md)；5 折按薄片交叉验证见 [docs/kfold-training-guide.md](docs/kfold-training-guide.md)。
 
 前端联调（无需真实模型）可用假分割器启动 8001：
 
