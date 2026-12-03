@@ -79,6 +79,7 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
 .card dl div{display:flex;gap:8px;font-size:12px;line-height:1.55}
 .card dt{color:var(--muted);white-space:nowrap}
 .card dd{margin:0}
+.card-conf{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
 .kb-status{font-family:var(--mono);font-size:10px;color:var(--muted);margin:-4px 0 10px;letter-spacing:.04em}
 .kb-status.ok{color:var(--teal)}
 .kb-status.off{color:var(--gold)}
@@ -249,6 +250,7 @@ function renderCards(items) {
   document.getElementById("cards").innerHTML = items.map(m => `
     <article class="card">
       <div class="card-name">${m.zh}<span>${m.en}</span></div>
+      ${m.conf ? `<div class="card-conf">平均置信度 ${Number(m.conf).toFixed(2)}</div>` : ""}
       <dl>
         <div><dt>化学式</dt><dd>${m.formula}</dd></div>
         <div><dt>硬度</dt><dd>${m.hardness}</dd></div>
@@ -319,6 +321,10 @@ function applyDemo() {
 function applyPrediction(data) {
   const byKey = Object.fromEntries((data.minerals || []).map(m => [m.key, m]));
   const allSegments = data.segments || [];
+  const confidenceByKey = Object.fromEntries(
+    allSegments.map(s => [s.class, s.confidence])
+  );
+  const unknownRatio = Number(data.unknown_ratio || 0);
   const items = allSegments.filter(s => s.ratio >= 0.005).map(s => {
     const card = byKey[s.class];
     return {
@@ -329,7 +335,7 @@ function applyPrediction(data) {
     };
   });
   const identified = allSegments.reduce((sum, s) => sum + s.ratio, 0);
-  const backgroundRatio = Math.max(0, 1 - identified);
+  const backgroundRatio = Math.max(0, 1 - identified - unknownRatio);
   if (backgroundRatio >= 0.005) {
     items.push({
       zh: "背景/未识别",
@@ -338,14 +344,36 @@ function applyPrediction(data) {
       color: "#C9CEC9"
     });
   }
+  if (unknownRatio >= 0.005) {
+    items.push({
+      zh: "未知/低置信",
+      en: "UNKNOWN",
+      ratio: unknownRatio,
+      color: "#9AA39A"
+    });
+  }
   renderComposition(items);
-  document.getElementById("ledgerNote").textContent = "含背景/未识别 · 按像素占比，四舍五入";
+  document.getElementById("ledgerNote").textContent =
+    unknownRatio >= 0.005
+      ? "含背景/未知 · 按像素占比，四舍五入"
+      : "含背景/未识别 · 按像素占比，四舍五入";
+
+  const banner = document.getElementById("qualityBanner");
+  if (unknownRatio >= 0.5) {
+    banner.hidden = false;
+    banner.textContent =
+      "图像可能超出训练范围：" + (unknownRatio * 100).toFixed(0) +
+      "% 像素置信度低，结果仅供参考";
+  } else {
+    banner.hidden = true;
+  }
   const visibleKeys = new Set(
     (data.segments || []).filter(s => s.ratio >= 0.005).map(s => s.class)
   );
   renderCards((data.minerals || []).filter(m => visibleKeys.has(m.key)).map(m => ({
     zh: m.name_zh, en: m.name_en.toUpperCase(), formula: m.formula,
-    hardness: m.hardness, cleavage: m.cleavage, luster: m.luster, optical: m.optical
+    hardness: m.hardness, cleavage: m.cleavage, luster: m.luster,
+    optical: m.optical, conf: confidenceByKey[m.key]
   })));
   const rock = data.rock;
   renderRock(
@@ -362,7 +390,6 @@ function applyPrediction(data) {
   document.getElementById("modeTag").textContent = "接口结果 · 模型已加载";
   finePrint.textContent =
     "本次结果为接口真实推理输出，仅供教学辅助，不替代专业岩矿鉴定。图像由本地上传，仅用于本次分析。";
-  showQuality([]);
   realMode = true;
 }
 

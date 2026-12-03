@@ -23,6 +23,13 @@ def postprocess(logits: np.ndarray, class_names: list[str]) -> np.ndarray:
     return np.argmax(logits, axis=1)[0].astype(np.int32)
 
 
+def softmax_confidence(logits: np.ndarray) -> np.ndarray:
+    shifted = logits - logits.max(axis=1, keepdims=True)
+    exponential = np.exp(shifted)
+    probabilities = exponential / exponential.sum(axis=1, keepdims=True)
+    return probabilities.max(axis=1)[0].astype(np.float32)
+
+
 class Segmenter:
     def __init__(self, session, class_names: list[str], size: int = 512):
         self.session = session
@@ -43,4 +50,7 @@ class Segmenter:
         tensor = preprocess(image_bgr, self.size)
         logits = self.session.run(None, {"input": tensor})[0]
         mask = postprocess(logits, self.class_names)
-        return SegmentationResult(mask=mask, class_names=self.class_names)
+        confidence = softmax_confidence(logits)
+        return SegmentationResult(
+            mask=mask, class_names=self.class_names, confidence=confidence
+        )

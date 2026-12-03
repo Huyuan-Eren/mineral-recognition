@@ -13,6 +13,7 @@ class QualityReport:
 class SegmentationResult:
     mask: np.ndarray
     class_names: list[str]
+    confidence: np.ndarray | None = None
 
 
 @dataclass

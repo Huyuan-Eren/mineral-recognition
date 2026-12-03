@@ -93,6 +93,34 @@ def test_predict_filters_background(client, monkeypatch):
     assert classes == ["quartz", "feldspar"]
 
 
+class HalfConfidenceSegmenter:
+    class_names = ["quartz", "feldspar"]
+
+    def segment(self, image_bgr):
+        height, width = image_bgr.shape[:2]
+        mask = np.zeros((height, width), dtype=np.int32)
+        confidence = np.ones((height, width), dtype=np.float32)
+        confidence[:, : width // 2] = 0.1
+        return SegmentationResult(
+            mask=mask, class_names=self.class_names, confidence=confidence
+        )
+
+
+def test_predict_reports_unknown_ratio(client, monkeypatch):
+    monkeypatch.setattr(app.state, "segmenter", HalfConfidenceSegmenter())
+    rng = np.random.default_rng(4)
+    image = rng.integers(0, 256, (300, 300, 3), dtype=np.uint8)
+    response = client.post(
+        "/api/predict", files={"image": ("a.png", make_png(image), "image/png")}
+    )
+    data = response.json()
+    assert data["unknown_ratio"] == pytest.approx(0.5, abs=0.02)
+    assert data["ood"] is True
+    quartz = next(s for s in data["segments"] if s["class"] == "quartz")
+    assert quartz["ratio"] == pytest.approx(0.5, abs=0.02)
+    assert quartz["confidence"] == pytest.approx(1.0, abs=0.01)
+
+
 def test_predict_rejects_blurred_image(client):
     image = np.full((300, 300, 3), 128, dtype=np.uint8)
     response = client.post(
