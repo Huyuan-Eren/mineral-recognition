@@ -54,3 +54,36 @@ class Segmenter:
         return SegmentationResult(
             mask=mask, class_names=self.class_names, confidence=confidence
         )
+
+
+class EnsembleSegmenter:
+    def __init__(self, sessions, class_names: list[str], size: int = 512):
+        self.sessions = list(sessions)
+        self.class_names = list(class_names)
+        self.size = size
+
+    @classmethod
+    def from_paths(cls, model_paths, class_names_path, size: int = 512) -> "EnsembleSegmenter":
+        import onnxruntime as ort
+
+        sessions = [
+            ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+            for path in model_paths
+        ]
+        class_names = json.loads(Path(class_names_path).read_text(encoding="utf-8"))
+        return cls(sessions, class_names, size)
+
+    def segment(self, image_bgr: np.ndarray) -> SegmentationResult:
+        tensor = preprocess(image_bgr, self.size)
+        probabilities = []
+        for session in self.sessions:
+            logits = session.run(None, {"input": tensor})[0]
+            shifted = logits - logits.max(axis=1, keepdims=True)
+            exponential = np.exp(shifted)
+            probabilities.append(exponential / exponential.sum(axis=1, keepdims=True))
+        merged = np.mean(np.stack(probabilities, axis=0), axis=0)
+        mask = merged.argmax(axis=1)[0].astype(np.int32)
+        confidence = merged.max(axis=1)[0].astype(np.float32)
+        return SegmentationResult(
+            mask=mask, class_names=self.class_names, confidence=confidence
+        )

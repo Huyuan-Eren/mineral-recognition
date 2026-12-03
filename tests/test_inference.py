@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from backend.app.services.inference import (
+    EnsembleSegmenter,
     Segmenter,
     postprocess,
     preprocess,
@@ -53,3 +54,31 @@ def test_segmenter_returns_mask_with_shape():
     assert result.class_names == ["quartz", "feldspar"]
     assert result.confidence is not None
     assert result.confidence.shape == (128, 128)
+
+
+class FixedSession:
+    def __init__(self, class_index):
+        self.class_index = class_index
+
+    def run(self, _outputs, feeds):
+        batch = feeds["input"]
+        logits = np.zeros((1, 2, batch.shape[2], batch.shape[3]), dtype=np.float32)
+        logits[0, self.class_index] = 3.0
+        return [logits]
+
+
+def test_ensemble_segmenter_averages_agreeing_models():
+    segmenter = EnsembleSegmenter(
+        [FixedSession(1), FixedSession(1)], ["a", "b"], size=64
+    )
+    result = segmenter.segment(np.zeros((40, 40, 3), dtype=np.uint8))
+    assert result.mask.tolist() == np.ones((64, 64), dtype=np.int32).tolist()
+    assert float(result.confidence.min()) > 0.9
+
+
+def test_ensemble_segmenter_reports_low_confidence_on_disagreement():
+    segmenter = EnsembleSegmenter(
+        [FixedSession(0), FixedSession(1)], ["a", "b"], size=64
+    )
+    result = segmenter.segment(np.zeros((40, 40, 3), dtype=np.uint8))
+    assert result.confidence.mean() == pytest.approx(0.5, abs=0.01)

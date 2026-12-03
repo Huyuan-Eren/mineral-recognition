@@ -3,7 +3,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.routes import router
 from backend.app.config import FRONTEND_DIR, MODELS_DIR, RUNTIME_DIR
-from backend.app.services.inference import Segmenter
+from backend.app.services.inference import EnsembleSegmenter, Segmenter
 from backend.app.services.minerals import DEFAULT_MINERALS_PATH, MineralBook
 from backend.app.services.rock_naming import DEFAULT_RULES_PATH, load_rules
 
@@ -13,10 +13,17 @@ app.state.rules = load_rules(DEFAULT_RULES_PATH)
 app.state.segmenter = None
 
 MODEL_PATH = MODELS_DIR / "model.onnx"
+ENSEMBLE_DIR = MODELS_DIR / "ensemble"
 CLASS_NAMES_PATH = MODELS_DIR / "class_names.json"
-if MODEL_PATH.exists() and CLASS_NAMES_PATH.exists():
+if CLASS_NAMES_PATH.exists():
+    ensemble_paths = sorted(ENSEMBLE_DIR.glob("*.onnx"))
     try:
-        app.state.segmenter = Segmenter.from_path(MODEL_PATH, CLASS_NAMES_PATH)
+        if ensemble_paths:
+            app.state.segmenter = EnsembleSegmenter.from_paths(
+                ensemble_paths, CLASS_NAMES_PATH
+            )
+        elif MODEL_PATH.exists():
+            app.state.segmenter = Segmenter.from_path(MODEL_PATH, CLASS_NAMES_PATH)
     except Exception:
         app.state.segmenter = None
 
