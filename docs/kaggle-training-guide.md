@@ -42,21 +42,21 @@ files: 162 | data pairs: 71 | size: 94.2 MB
 ## 2. 上传为私有 Dataset（约 2–10 分钟）
 
 1. Kaggle 首页 → 左侧 **Datasets** → **New Dataset**；
-2. 上传 `training_bundle.zip`，标题填 `mineral-training-bundle`（会生成 dataset slug）；
+2. 上传 `training_bundle.zip`，标题可填 `mineral-train3`（以你实际的名字为准，后面用真实 slug）；
 3. 可见性选 **Private** → **Create**；
-4. 等待处理完成（约 1–3 分钟）。
+4. 等待处理完成（约 1–3 分钟）。Kaggle 会自动解压 zip。
 
 把这个数据集加到 Notebook：
 
 1. 打开你的 Notebook；
-2. 右侧 **Add Input** → **Your Datasets** → 找到 `mineral-training-bundle` → **Add**；
-3. 挂载路径一般是：
+2. 右侧 **Add Input** → **Your Datasets** → 找到你的数据集（例如 `mineral-train3`）→ **Add**；
+3. 挂载路径形如：
 
 ```
-/kaggle/input/mineral-training-bundle/training_bundle.zip
+/kaggle/input/datasets/<你的用户名>/mineral-train3/
 ```
 
-后面用 `!ls /kaggle/input` 确认实际目录名，再替换命令里的路径。
+里面直接是 `data / models / training` 三个目录，不是 zip。用 `!ls /kaggle/input/datasets/<你的用户名>` 确认实际名字。
 
 ## 3. 新建 Notebook 并配置（约 2 分钟）
 
@@ -75,20 +75,21 @@ print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())
 
 预期：能看到 T4 显卡；`True 2`。训练脚本默认只用第一张卡，第二张空闲是正常的。
 
-## 4. 解压并检查（约 1–2 分钟）
+## 4. 复制到 /kaggle/temp 并检查（约 1–2 分钟）
 
 ```python
-!ls /kaggle/input
-!mkdir -p /kaggle/working/project
-!unzip -q /kaggle/input/mineral-training-bundle/training_bundle.zip -d /kaggle/working/project
-%cd /kaggle/working/project
+!ls /kaggle/input/datasets/<你的用户名>
+!ls /kaggle/input/datasets/<你的用户名>/mineral-train3
+!mkdir -p /kaggle/temp/project
+!cp -r /kaggle/input/datasets/<你的用户名>/mineral-train3/* /kaggle/temp/project/
+%cd /kaggle/temp/project
 !ls data/processed
 !head -2 data/processed/train.csv
 ```
 
 预期：能看到 `train.csv / val.csv / test.csv / class_names.json`，CSV 内路径为正斜杠。
 
-> `/kaggle/input` 是只读的，所有输出必须写到 `/kaggle/working`。
+> `/kaggle/input` 是只读的；训练数据放 `/kaggle/temp`（不参与持久化上传），产物写 `/kaggle/working`。
 
 ## 5. 安装依赖（约 1–3 分钟）
 
@@ -211,7 +212,7 @@ curl http://127.0.0.1:8000/health
 | Accelerator 没有 GPU 选项 | 完成手机验证；仍无则换浏览器/稍后再试 |
 | Internet 开关是灰的 | 同上，手机验证未完成 |
 | GPU 排队 / unavailable | 高峰期正常，稍后重试；先切回 None 省额度 |
-| `unzip` 找不到文件 | `!ls /kaggle/input` 确认真实 slug，替换路径 |
+| 找不到数据目录 | `!ls /kaggle/input/datasets/<你的用户名>` 确认真实目录名 |
 | CUDA out of memory | `--batch-size 4` 或 `--size 384` |
 | 会话断开 | `/kaggle/working` 有 Persistence 时可保留；否则重跑并尽快下载 |
 | 训练完文件丢了 | 没下载也没 Commit；下次训练后立即下载 `model.onnx` |
