@@ -283,8 +283,7 @@ function renderComposition(items) {
 function renderCards(items) {
   document.getElementById("cards").innerHTML = items.map(m => `
     <article class="card">
-      <div class="card-name">${m.zh}<span>${m.en}</span></div>
-      ${m.conf ? `<div class="card-conf">平均置信度 ${Number(m.conf).toFixed(2)}</div>` : ""}
+      <div class="card-name">${m.zh}<span>${m.en}</span>${m.conf ? `<div class="card-conf">平均置信度 ${Number(m.conf).toFixed(2)}</div>` : ""}</div>
       <dl>
         <div><dt>化学式</dt><dd>${m.formula}</dd></div>
         <div><dt>硬度</dt><dd>${m.hardness}</dd></div>
