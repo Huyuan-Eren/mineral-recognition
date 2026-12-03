@@ -88,7 +88,9 @@ dev.cmd
 - `GET /api/minerals`、`GET /api/minerals/{key}`
 - `POST /api/classify-rock`，请求体 `{"ratios": {"quartz": 0.42, "feldspar": 0.31}}`
 
-分割模型尚未接入：`frontend/` 内的识别结果为演示数据。
+模型文件：`models/model.onnx` + `class_names.json`；缺失时服务可启动，但预测接口返回 503，前端自动回落演示数据。
+
+集成模式：把多个 ONNX 放入 `models/ensemble/*.onnx`，后端自动平均各模型概率；删除该目录即回退单模型。当前部署 v1+v2 集成，CPU 单张约 0.64 秒。
 
 训练与模型导出步骤见 [docs/colab-training-guide.md](docs/colab-training-guide.md)；没有 Google 账号时可走 [docs/kaggle-training-guide.md](docs/kaggle-training-guide.md)。
 
