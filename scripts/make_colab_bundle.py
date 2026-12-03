@@ -7,12 +7,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SPLITS = ("train", "val", "test")
 
 
+def manifest_paths() -> list[Path]:
+    paths = [PROJECT_ROOT / "data" / "processed" / f"{split}.csv" for split in SPLITS]
+    kfold_dir = PROJECT_ROOT / "data" / "processed" / "kfold"
+    if kfold_dir.exists():
+        paths.extend(sorted(kfold_dir.glob("*.csv")))
+    return [path for path in paths if path.exists()]
+
+
 def collect_data_paths() -> list[str]:
     needed: set[str] = set()
-    for split in SPLITS:
-        manifest = PROJECT_ROOT / "data" / "processed" / f"{split}.csv"
-        if not manifest.exists():
-            continue
+    for manifest in manifest_paths():
         with manifest.open(encoding="utf-8") as handle:
             for row in csv.DictReader(handle):
                 for key in ("image", "mask"):
@@ -25,8 +30,7 @@ def collect_code_files() -> list[Path]:
     files += list((PROJECT_ROOT / "training" / "class_sets").glob("*.json"))
     files.append(PROJECT_ROOT / "training" / "requirements.txt")
     files.append(PROJECT_ROOT / "models" / "class_names.json")
-    for split in SPLITS:
-        files.append(PROJECT_ROOT / "data" / "processed" / f"{split}.csv")
+    files.extend(manifest_paths())
     files.append(PROJECT_ROOT / "data" / "processed" / "class_names.json")
     return [path for path in files if path.exists()]
 
