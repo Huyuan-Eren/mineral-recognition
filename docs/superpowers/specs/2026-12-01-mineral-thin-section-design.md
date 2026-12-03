@@ -156,6 +156,7 @@ W1 产出 `class_names.json` 与标注质量报告（随机抽 50 张检查 mask
 - 结构：U-Net + EfficientNet-B0 encoder（ImageNet 预训练）；
 - 损失：`0.5 × CrossEntropy(带类别权重) + 0.5 × Dice`；
 - 输入：512×512，训练时随机裁剪 + 重采样到 512；
+- 预处理契约：训练与推理统一为 BGR→RGB + `/255`，不做 ImageNet 均值方差归一化；由 `test_dataset_matches_serving_preprocess` 锁定一致性；
 - 增强：水平/垂直翻转、90° 旋转、颜色抖动、轻微弹性变换、高斯噪声；
 - 训练：AdamW，lr 3e-4，cosine 调度，batch 8，早停（val mIoU 连续 8 epoch 不升）；checkpoint 存 Google Drive；
 - 训练环境：免费 Colab T4；单次全量训练目标 ≤ 2 小时。
