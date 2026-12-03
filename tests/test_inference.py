@@ -10,13 +10,13 @@ from backend.app.services.inference import (
 )
 
 
-def test_preprocess_shape_and_normalization():
+def test_preprocess_shape_and_scaling():
     image = np.zeros((50, 40, 3), dtype=np.uint8)
     image[:, :, 2] = 255
     tensor = preprocess(image, size=64)
     assert tensor.shape == (1, 3, 64, 64)
     assert tensor.dtype == np.float32
-    assert tensor[0, 0].mean() == pytest.approx((1 - 0.485) / 0.229, abs=1e-4)
+    assert tensor[0, 0].mean() == pytest.approx(1.0, abs=1e-4)
 
 
 def test_postprocess_takes_argmax():

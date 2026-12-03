@@ -6,15 +6,11 @@ import numpy as np
 
 from backend.app.domain import SegmentationResult
 
-IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-
 
 def preprocess(image_bgr: np.ndarray, size: int = 512) -> np.ndarray:
     resized = cv2.resize(image_bgr, (size, size), interpolation=cv2.INTER_LINEAR)
     rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-    normalized = (rgb - IMAGENET_MEAN) / IMAGENET_STD
-    return np.transpose(normalized, (2, 0, 1))[None].astype(np.float32)
+    return np.transpose(rgb, (2, 0, 1))[None].astype(np.float32)
 
 
 def postprocess(logits: np.ndarray, class_names: list[str]) -> np.ndarray:

@@ -57,6 +57,9 @@ main{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:56p
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .status{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.samples{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sample-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.sample-note{font-family:var(--mono);font-size:9px;color:var(--muted)}
 #video{width:100%;max-width:420px;margin-top:12px;border-radius:3px;background:#000}
 #shutter{margin-top:8px}
 
@@ -176,6 +179,12 @@ h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted
         <button class="btn ghost" id="camera" type="button">拍照</button>
         <span class="status" id="status" role="status"></span>
       </div>
+      <div class="samples">
+        <span class="sample-label">示例薄片</span>
+        <button class="btn ghost sample" data-src="assets/img/samples/sample_quartz.jpg" type="button">石英砂岩</button>
+        <button class="btn ghost sample" data-src="assets/img/samples/sample_carbonate.jpg" type="button">鲕粒碳酸盐岩</button>
+        <span class="sample-note">来自训练数据集 · 单偏振 · CC BY-NC-SA</span>
+      </div>
       <video id="video" hidden playsinline></video>
       <button class="btn" id="shutter" type="button" hidden>拍摄</button>
     </section>
@@ -228,20 +237,30 @@ let realMode = false;
 
 function renderComposition(items) {
   const rows = items.filter(m => m.ratio > 0);
-  const segments = rows.map(m =>
-    `<i style="width:${m.ratio * 100}%;background:${m.color}"></i>`).join("");
+  const percent = rows.map(m => Math.round(m.ratio * 100));
+  const backgroundIndex = rows.findIndex(m => m.zh === "背景/未识别");
+  const adjustIndex = backgroundIndex >= 0 ? backgroundIndex : rows.length - 1;
+  if (adjustIndex >= 0) {
+    const diff = 100 - percent.reduce((sum, value) => sum + value, 0);
+    percent[adjustIndex] = Math.max(0, percent[adjustIndex] + diff);
+  }
+  const displayed = rows
+    .map((m, index) => ({ ...m, percent: percent[index] }))
+    .filter(m => m.percent > 0);
+  const segments = displayed.map(m =>
+    `<i style="width:${m.percent}%;background:${m.color}"></i>`).join("");
   document.getElementById("mini").innerHTML = segments;
   document.getElementById("cum").innerHTML = segments;
-  document.getElementById("ledger").innerHTML = rows.map(m => `
+  document.getElementById("ledger").innerHTML = displayed.map(m => `
     <div class="ledger-item">
       <div class="swatch" style="background:${m.color}"></div>
-      <div class="pct">${(m.ratio * 100).toFixed(0)}<em>%</em></div>
+      <div class="pct">${m.percent}<em>%</em></div>
       <div class="zh">${m.zh}</div>
       <div class="en">${m.en}</div>
     </div>`).join("");
   const legend = document.getElementById("legend");
   if (legend) {
-    legend.innerHTML = rows.map(m =>
+    legend.innerHTML = displayed.map(m =>
       `<span><i style="background:${m.color}"></i>${m.zh}</span>`).join("");
   }
 }
@@ -477,6 +496,12 @@ document.getElementById("file").addEventListener("change", (event) => {
   if (!file) return;
   analyze(file);
 });
+
+document.querySelectorAll(".sample").forEach(btn => btn.addEventListener("click", async () => {
+  const response = await fetch(btn.dataset.src);
+  const blob = await response.blob();
+  analyze(blob);
+}));
 
 const video = document.getElementById("video");
 const shutter = document.getElementById("shutter");
