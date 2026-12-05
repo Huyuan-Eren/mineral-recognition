@@ -25,6 +25,7 @@ checkpoints/
 runs/
 wandb/
 lightning_logs/
+/models/v2_delivery/
 
 # --- Datasets (download locally, never commit) ---
 /data/
@@ -63,3 +64,28 @@ design-demos/_shots/
 
 # --- Print build artifacts (PDF itself is kept) ---
 docs/_print/
+
+# --- Ore line generated artifacts (keep out of git) ---
+/marked_photos/
+/ore_labeling_bundle/
+/ore_labeling_bundle.zip
+/scripts/labelme_patched/
+/labelme_portable.spec
+/models/ore_v2_delivery/
+/models/ore_pseudo/
+/models/ore_pseudo_backup/
+/models/ore_v2/
+/models/v2/
+/docs/label-audit/
+/docs/ore-conflict-sheet.*
+/docs/ore-relabel-sheet.*
+/docs/ore-ideal-concept*
+/docs/ore-demo-preview.png
+/dist*/
+/build*/
+/_*.jpg
+/_*.png
+/_*.txt
+
+/models/v2_*.json
+/models/class_names_v1.json

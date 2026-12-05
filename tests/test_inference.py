@@ -7,6 +7,7 @@ from backend.app.services.inference import (
     postprocess,
     preprocess,
     softmax_confidence,
+    tiled_segment,
 )
 
 
@@ -82,3 +83,42 @@ def test_ensemble_segmenter_reports_low_confidence_on_disagreement():
     )
     result = segmenter.segment(np.zeros((40, 40, 3), dtype=np.uint8))
     assert result.confidence.mean() == pytest.approx(0.5, abs=0.01)
+
+
+class BatchFixedSession:
+    def __init__(self, class_index):
+        self.class_index = class_index
+
+    def run(self, _outputs, feeds):
+        batch = feeds["input"]
+        logits = np.zeros(
+            (batch.shape[0], 2, batch.shape[2], batch.shape[3]), dtype=np.float32
+        )
+        logits[:, self.class_index] = 3.0
+        return [logits]
+
+
+def test_tiled_segment_downscales_long_side_and_covers_image():
+    segmenter = Segmenter(BatchFixedSession(1), ["a", "b"], size=64, max_side=200)
+    result = segmenter.segment(np.zeros((300, 400, 3), dtype=np.uint8))
+    assert result.mask.shape == (150, 200)
+    assert np.all(result.mask == 1)
+    assert float(result.confidence.min()) > 0.9
+
+
+def test_tiled_segment_handles_images_smaller_than_tile():
+    segmenter = Segmenter(BatchFixedSession(1), ["a", "b"], size=64, max_side=128)
+    result = segmenter.segment(np.zeros((40, 30, 3), dtype=np.uint8))
+    assert result.mask.shape == (40, 30)
+    assert np.all(result.mask == 1)
+
+
+def test_tiled_segment_averages_ensemble_probabilities():
+    result = tiled_segment(
+        [BatchFixedSession(0), BatchFixedSession(1)],
+        np.zeros((80, 80, 3), dtype=np.uint8),
+        ["a", "b"],
+        size=64,
+        max_side=0,
+    )
+    assert float(result.confidence.mean()) == pytest.approx(0.5, abs=0.01)

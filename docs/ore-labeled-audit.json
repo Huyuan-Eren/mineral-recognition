@@ -1,0 +1,1532 @@
+{
+  "json_total": 131,
+  "image_total": 128,
+  "usable_pairs": 123,
+  "missing_image_json": 0,
+  "duplicate_stems": 8,
+  "empty_json": 0,
+  "classes": {
+    "arsenopyrite": {
+      "images": 5,
+      "shapes": 78,
+      "area_px": 60134920
+    },
+    "azurite": {
+      "images": 9,
+      "shapes": 66,
+      "area_px": 38632185
+    },
+    "bismuth": {
+      "images": 5,
+      "shapes": 15,
+      "area_px": 75627794
+    },
+    "bismuthinite": {
+      "images": 5,
+      "shapes": 15,
+      "area_px": 15455945
+    },
+    "bornite": {
+      "images": 4,
+      "shapes": 17,
+      "area_px": 66256402
+    },
+    "chalcocite": {
+      "images": 1,
+      "shapes": 3,
+      "area_px": 6202112
+    },
+    "chalcopyrite": {
+      "images": 5,
+      "shapes": 25,
+      "area_px": 6816775
+    },
+    "chromite": {
+      "images": 5,
+      "shapes": 89,
+      "area_px": 28517006
+    },
+    "cinnabar": {
+      "images": 10,
+      "shapes": 31,
+      "area_px": 39085347
+    },
+    "copper": {
+      "images": 5,
+      "shapes": 14,
+      "area_px": 48052707
+    },
+    "galena": {
+      "images": 5,
+      "shapes": 5,
+      "area_px": 77646008
+    },
+    "gold": {
+      "images": 5,
+      "shapes": 24,
+      "area_px": 19067726
+    },
+    "graphite": {
+      "images": 5,
+      "shapes": 26,
+      "area_px": 4887058
+    },
+    "jamesonite": {
+      "images": 5,
+      "shapes": 7,
+      "area_px": 19097226
+    },
+    "magnetite": {
+      "images": 1,
+      "shapes": 4,
+      "area_px": 7322967
+    },
+    "malachite": {
+      "images": 10,
+      "shapes": 23,
+      "area_px": 145693541
+    },
+    "molybdenite": {
+      "images": 5,
+      "shapes": 12,
+      "area_px": 22877396
+    },
+    "orpiment": {
+      "images": 10,
+      "shapes": 1287,
+      "area_px": 67357761
+    },
+    "pyrite": {
+      "images": 6,
+      "shapes": 32,
+      "area_px": 47432158
+    },
+    "sphalerite": {
+      "images": 4,
+      "shapes": 56,
+      "area_px": 27338585
+    },
+    "tetrahedrite": {
+      "images": 5,
+      "shapes": 24,
+      "area_px": 55890824
+    },
+    "wolframite": {
+      "images": 10,
+      "shapes": 19,
+      "area_px": 136175086
+    }
+  },
+  "usable": [
+    {
+      "stem": "孔雀石（+）1",
+      "image": "镜下薄片2\\孔雀石（+）1.jpg",
+      "json": "已完成\\孔雀石（+）1.json",
+      "labels": {
+        "malachite": 5
+      },
+      "shapes": 5,
+      "area_px": 11510432
+    },
+    {
+      "stem": "孔雀石（+）2",
+      "image": "镜下薄片2\\孔雀石（+）2.jpg",
+      "json": "已完成\\孔雀石（+）2.json",
+      "labels": {
+        "malachite": 2
+      },
+      "shapes": 2,
+      "area_px": 30593309
+    },
+    {
+      "stem": "孔雀石（+）3",
+      "image": "镜下薄片2\\孔雀石（+）3.jpg",
+      "json": "已完成\\孔雀石（+）3.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 15877481
+    },
+    {
+      "stem": "孔雀石（+）4",
+      "image": "镜下薄片2\\孔雀石（+）4.jpg",
+      "json": "已完成\\孔雀石（+）4.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 15635415
+    },
+    {
+      "stem": "孔雀石（+）5",
+      "image": "镜下薄片2\\孔雀石（+）5.jpg",
+      "json": "已完成\\孔雀石（+）5.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 12847656
+    },
+    {
+      "stem": "孔雀石（-）1",
+      "image": "镜下薄片2\\孔雀石（-）1.jpg",
+      "json": "已完成\\孔雀石（-）1.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 14962624
+    },
+    {
+      "stem": "孔雀石（-）2",
+      "image": "镜下薄片2\\孔雀石（-）2.jpg",
+      "json": "已完成\\孔雀石（-）2.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 15232647
+    },
+    {
+      "stem": "孔雀石（-）3",
+      "image": "镜下薄片2\\孔雀石（-）3.jpg",
+      "json": "已完成\\孔雀石（-）3.json",
+      "labels": {
+        "malachite": 9
+      },
+      "shapes": 9,
+      "area_px": 564963
+    },
+    {
+      "stem": "孔雀石（-）4",
+      "image": "镜下薄片2\\孔雀石（-）4.jpg",
+      "json": "已完成\\孔雀石（-）4.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 15835935
+    },
+    {
+      "stem": "孔雀石（-）5",
+      "image": "镜下薄片2\\孔雀石（-）5.jpg",
+      "json": "已完成\\孔雀石（-）5.json",
+      "labels": {
+        "malachite": 1
+      },
+      "shapes": 1,
+      "area_px": 12633079
+    },
+    {
+      "stem": "斑铜矿（-）1",
+      "image": "镜下薄片2\\斑铜矿（-）1.jpg",
+      "json": "已完成\\斑铜矿（-）1.json",
+      "labels": {
+        "bornite": 2
+      },
+      "shapes": 2,
+      "area_px": 31797118
+    },
+    {
+      "stem": "斑铜矿（-）2",
+      "image": "镜下薄片2\\斑铜矿（-）2.jpg",
+      "json": "已完成\\斑铜矿（-）2.json",
+      "labels": {
+        "bornite": 4
+      },
+      "shapes": 4,
+      "area_px": 13246959
+    },
+    {
+      "stem": "斑铜矿（-）3",
+      "image": "镜下薄片2\\斑铜矿（-）3.jpg",
+      "json": "已完成\\斑铜矿（-）3.json",
+      "labels": {
+        "bornite": 4
+      },
+      "shapes": 4,
+      "area_px": 15010213
+    },
+    {
+      "stem": "斑铜矿（-）4",
+      "image": "镜下薄片2\\斑铜矿（-）4.jpg",
+      "json": "已完成\\斑铜矿（-）4.json",
+      "labels": {
+        "bornite": 7,
+        "chalcocite": 3
+      },
+      "shapes": 10,
+      "area_px": 6202112
+    },
+    {
+      "stem": "方铅矿（-）1",
+      "image": "镜下薄片2\\方铅矿（-）1.jpg",
+      "json": "新建文件夹\\方铅矿（-）1.json",
+      "labels": {
+        "galena": 1
+      },
+      "shapes": 1,
+      "area_px": 15628449
+    },
+    {
+      "stem": "方铅矿（-）2",
+      "image": "镜下薄片2\\方铅矿（-）2.jpg",
+      "json": "新建文件夹\\方铅矿（-）2.json",
+      "labels": {
+        "galena": 1
+      },
+      "shapes": 1,
+      "area_px": 15657968
+    },
+    {
+      "stem": "方铅矿（-）3",
+      "image": "镜下薄片2\\方铅矿（-）3.jpg",
+      "json": "新建文件夹\\方铅矿（-）3.json",
+      "labels": {
+        "galena": 1
+      },
+      "shapes": 1,
+      "area_px": 15583459
+    },
+    {
+      "stem": "方铅矿（-）4",
+      "image": "镜下薄片2\\方铅矿（-）4.jpg",
+      "json": "新建文件夹\\方铅矿（-）4.json",
+      "labels": {
+        "galena": 1
+      },
+      "shapes": 1,
+      "area_px": 15155552
+    },
+    {
+      "stem": "方铅矿（-）5",
+      "image": "镜下薄片2\\方铅矿（-）5.jpg",
+      "json": "新建文件夹\\方铅矿（-）5.json",
+      "labels": {
+        "galena": 1
+      },
+      "shapes": 1,
+      "area_px": 15620580
+    },
+    {
+      "stem": "毒砂（-）1",
+      "image": "镜下薄片2\\毒砂（-）1.jpg",
+      "json": "新建文件夹\\毒砂（-）1.json",
+      "labels": {
+        "arsenopyrite": 25
+      },
+      "shapes": 25,
+      "area_px": 15494378
+    },
+    {
+      "stem": "毒砂（-）2",
+      "image": "镜下薄片2\\毒砂（-）2.jpg",
+      "json": "新建文件夹\\毒砂（-）2.json",
+      "labels": {
+        "arsenopyrite": 11
+      },
+      "shapes": 11,
+      "area_px": 8452180
+    },
+    {
+      "stem": "毒砂（-）3",
+      "image": "镜下薄片2\\毒砂（-）3.jpg",
+      "json": "新建文件夹\\毒砂（-）3.json",
+      "labels": {
+        "arsenopyrite": 17
+      },
+      "shapes": 17,
+      "area_px": 10060682
+    },
+    {
+      "stem": "毒砂（-）4",
+      "image": "镜下薄片2\\毒砂（-）4.jpg",
+      "json": "新建文件夹\\毒砂（-）4.json",
+      "labels": {
+        "arsenopyrite": 11
+      },
+      "shapes": 11,
+      "area_px": 13428608
+    },
+    {
+      "stem": "毒砂（-）5",
+      "image": "镜下薄片2\\毒砂（-）5.jpg",
+      "json": "新建文件夹\\毒砂（-）5.json",
+      "labels": {
+        "arsenopyrite": 14
+      },
+      "shapes": 14,
+      "area_px": 12699072
+    },
+    {
+      "stem": "石墨（-）1",
+      "image": "镜下薄片2\\石墨（-）1.jpg",
+      "json": "镜下薄片2\\石墨（-）1.json",
+      "labels": {
+        "graphite": 1
+      },
+      "shapes": 1,
+      "area_px": 918813
+    },
+    {
+      "stem": "石墨（-）2",
+      "image": "镜下薄片2\\石墨（-）2.jpg",
+      "json": "镜下薄片2\\石墨（-）2.json",
+      "labels": {
+        "graphite": 1
+      },
+      "shapes": 1,
+      "area_px": 908584
+    },
+    {
+      "stem": "石墨（-）3",
+      "image": "镜下薄片2\\石墨（-）3.jpg",
+      "json": "镜下薄片2\\石墨（-）3.json",
+      "labels": {
+        "graphite": 4
+      },
+      "shapes": 4,
+      "area_px": 1060129
+    },
+    {
+      "stem": "石墨（-）4",
+      "image": "镜下薄片2\\石墨（-）4.jpg",
+      "json": "镜下薄片2\\石墨（-）4.json",
+      "labels": {
+        "graphite": 13
+      },
+      "shapes": 13,
+      "area_px": 976725
+    },
+    {
+      "stem": "石墨（-）5",
+      "image": "镜下薄片2\\石墨（-）5.jpg",
+      "json": "镜下薄片2\\石墨（-）5.json",
+      "labels": {
+        "graphite": 7
+      },
+      "shapes": 7,
+      "area_px": 1022807
+    },
+    {
+      "stem": "磁铁矿（-）1",
+      "image": "镜下薄片2\\磁铁矿（-）1.jpg",
+      "json": "已完成\\磁铁矿（-）1.json",
+      "labels": {
+        "magnetite": 4,
+        "pyrite": 3
+      },
+      "shapes": 7,
+      "area_px": 7322967
+    },
+    {
+      "stem": "脆硫锑铅矿（-）1",
+      "image": "图片补充\\脆硫锑铅矿（-）1.jpg",
+      "json": "新建文件夹\\脆硫锑铅矿（-）1.json",
+      "labels": {
+        "jamesonite": 1
+      },
+      "shapes": 1,
+      "area_px": 4201231
+    },
+    {
+      "stem": "脆硫锑铅矿（-）2",
+      "image": "图片补充\\脆硫锑铅矿（-）2.jpg",
+      "json": "新建文件夹\\脆硫锑铅矿（-）2.json",
+      "labels": {
+        "jamesonite": 1
+      },
+      "shapes": 1,
+      "area_px": 2280388
+    },
+    {
+      "stem": "脆硫锑铅矿（-）3",
+      "image": "图片补充\\脆硫锑铅矿（-）3.jpg",
+      "json": "新建文件夹\\脆硫锑铅矿（-）3.json",
+      "labels": {
+        "jamesonite": 2
+      },
+      "shapes": 2,
+      "area_px": 3032807
+    },
+    {
+      "stem": "脆硫锑铅矿（-）4",
+      "image": "图片补充\\脆硫锑铅矿（-）4.jpg",
+      "json": "新建文件夹\\脆硫锑铅矿（-）4.json",
+      "labels": {
+        "jamesonite": 2
+      },
+      "shapes": 2,
+      "area_px": 3371102
+    },
+    {
+      "stem": "脆硫锑铅矿（-）5",
+      "image": "图片补充\\脆硫锑铅矿（-）5.jpg",
+      "json": "新建文件夹\\脆硫锑铅矿（-）5.json",
+      "labels": {
+        "jamesonite": 1
+      },
+      "shapes": 1,
+      "area_px": 6211698
+    },
+    {
+      "stem": "自然金（-）1",
+      "image": "镜下薄片2\\自然金（-）1.jpg",
+      "json": "新建文件夹\\自然金（-）1.json",
+      "labels": {
+        "gold": 6
+      },
+      "shapes": 6,
+      "area_px": 516980
+    },
+    {
+      "stem": "自然金（-）2",
+      "image": "镜下薄片2\\自然金（-）2.jpg",
+      "json": "新建文件夹\\自然金（-）2.json",
+      "labels": {
+        "gold": 5
+      },
+      "shapes": 5,
+      "area_px": 733837
+    },
+    {
+      "stem": "自然金（-）3",
+      "image": "镜下薄片2\\自然金（-）3.jpg",
+      "json": "新建文件夹\\自然金（-）3.json",
+      "labels": {
+        "gold": 5
+      },
+      "shapes": 5,
+      "area_px": 956422
+    },
+    {
+      "stem": "自然金（-）4",
+      "image": "镜下薄片2\\自然金（-）4.jpg",
+      "json": "新建文件夹\\自然金（-）4.json",
+      "labels": {
+        "gold": 1
+      },
+      "shapes": 1,
+      "area_px": 179025
+    },
+    {
+      "stem": "自然金（-）5",
+      "image": "镜下薄片2\\自然金（-）5.jpg",
+      "json": "新建文件夹\\自然金（-）5.json",
+      "labels": {
+        "gold": 7
+      },
+      "shapes": 7,
+      "area_px": 16681462
+    },
+    {
+      "stem": "自然铋（-）1",
+      "image": "镜下薄片2\\自然铋（-）1.jpg",
+      "json": "镜下薄片2\\自然铋（-）1.json",
+      "labels": {
+        "bismuth": 3
+      },
+      "shapes": 3,
+      "area_px": 14615118
+    },
+    {
+      "stem": "自然铋（-）2",
+      "image": "镜下薄片2\\自然铋（-）2.jpg",
+      "json": "镜下薄片2\\自然铋（-）2.json",
+      "labels": {
+        "bismuth": 2
+      },
+      "shapes": 2,
+      "area_px": 15789703
+    },
+    {
+      "stem": "自然铋（-）3",
+      "image": "镜下薄片2\\自然铋（-）3.jpg",
+      "json": "镜下薄片2\\自然铋（-）3.json",
+      "labels": {
+        "bismuth": 6
+      },
+      "shapes": 6,
+      "area_px": 15737289
+    },
+    {
+      "stem": "自然铋（-）4",
+      "image": "镜下薄片2\\自然铋（-）4.jpg",
+      "json": "镜下薄片2\\自然铋（-）4.json",
+      "labels": {
+        "bismuth": 2
+      },
+      "shapes": 2,
+      "area_px": 15647662
+    },
+    {
+      "stem": "自然铋（-）5",
+      "image": "镜下薄片2\\自然铋（-）5.jpg",
+      "json": "镜下薄片2\\自然铋（-）5.json",
+      "labels": {
+        "bismuth": 2
+      },
+      "shapes": 2,
+      "area_px": 13838022
+    },
+    {
+      "stem": "自然铜（-）1",
+      "image": "镜下薄片2\\自然铜（-）1.jpg",
+      "json": "新建文件夹\\自然铜（-）1.json",
+      "labels": {
+        "copper": 3
+      },
+      "shapes": 3,
+      "area_px": 7548984
+    },
+    {
+      "stem": "自然铜（-）2",
+      "image": "镜下薄片2\\自然铜（-）2.jpg",
+      "json": "新建文件夹\\自然铜（-）2.json",
+      "labels": {
+        "copper": 4
+      },
+      "shapes": 4,
+      "area_px": 5623906
+    },
+    {
+      "stem": "自然铜（-）3",
+      "image": "镜下薄片2\\自然铜（-）3.jpg",
+      "json": "新建文件夹\\自然铜（-）3.json",
+      "labels": {
+        "copper": 1
+      },
+      "shapes": 1,
+      "area_px": 15181457
+    },
+    {
+      "stem": "自然铜（-）4",
+      "image": "镜下薄片2\\自然铜（-）4.jpg",
+      "json": "新建文件夹\\自然铜（-）4.json",
+      "labels": {
+        "copper": 5
+      },
+      "shapes": 5,
+      "area_px": 5599952
+    },
+    {
+      "stem": "自然铜（-）5",
+      "image": "镜下薄片2\\自然铜（-）5.jpg",
+      "json": "新建文件夹\\自然铜（-）5.json",
+      "labels": {
+        "copper": 1
+      },
+      "shapes": 1,
+      "area_px": 14098408
+    },
+    {
+      "stem": "蓝铜矿（+）1",
+      "image": "镜下薄片2\\蓝铜矿（+）1.jpg",
+      "json": "已完成\\蓝铜矿（+）1.json",
+      "labels": {
+        "azurite": 1
+      },
+      "shapes": 1,
+      "area_px": 2411139
+    },
+    {
+      "stem": "蓝铜矿（+）2",
+      "image": "镜下薄片2\\蓝铜矿（+）2.jpg",
+      "json": "已完成\\蓝铜矿（+）2.json",
+      "labels": {
+        "azurite": 2
+      },
+      "shapes": 2,
+      "area_px": 1118321
+    },
+    {
+      "stem": "蓝铜矿（+）3",
+      "image": "镜下薄片2\\蓝铜矿（+）3.jpg",
+      "json": "已完成\\蓝铜矿（+）3.json",
+      "labels": {
+        "azurite": 6
+      },
+      "shapes": 6,
+      "area_px": 4076186
+    },
+    {
+      "stem": "蓝铜矿（+）4",
+      "image": "镜下薄片2\\蓝铜矿（+）4.jpg",
+      "json": "已完成\\蓝铜矿（+）4.json",
+      "labels": {
+        "azurite": 2
+      },
+      "shapes": 2,
+      "area_px": 2714982
+    },
+    {
+      "stem": "蓝铜矿（-）1",
+      "image": "镜下薄片2\\蓝铜矿（-）1.jpg",
+      "json": "已完成\\蓝铜矿（-）1.json",
+      "labels": {
+        "azurite": 21
+      },
+      "shapes": 21,
+      "area_px": 5858993
+    },
+    {
+      "stem": "蓝铜矿（-）2",
+      "image": "镜下薄片2\\蓝铜矿（-）2.jpg",
+      "json": "已完成\\蓝铜矿（-）2.json",
+      "labels": {
+        "azurite": 12
+      },
+      "shapes": 12,
+      "area_px": 2223071
+    },
+    {
+      "stem": "蓝铜矿（-）3",
+      "image": "镜下薄片2\\蓝铜矿（-）3.jpg",
+      "json": "已完成\\蓝铜矿（-）3.json",
+      "labels": {
+        "azurite": 7
+      },
+      "shapes": 7,
+      "area_px": 3786530
+    },
+    {
+      "stem": "蓝铜矿（-）4",
+      "image": "镜下薄片2\\蓝铜矿（-）4.jpg",
+      "json": "已完成\\蓝铜矿（-）4.json",
+      "labels": {
+        "azurite": 13
+      },
+      "shapes": 13,
+      "area_px": 1671907
+    },
+    {
+      "stem": "蓝铜矿（-）5",
+      "image": "镜下薄片2\\蓝铜矿（-）5.jpg",
+      "json": "已完成\\蓝铜矿（-）5.json",
+      "labels": {
+        "azurite": 2
+      },
+      "shapes": 2,
+      "area_px": 14771056
+    },
+    {
+      "stem": "辉钼矿 （-）新 1",
+      "image": "图片补充\\辉钼矿 （-）新 1.jpg",
+      "json": "新建文件夹\\辉钼矿 （-）新 1.json",
+      "labels": {
+        "molybdenite": 3
+      },
+      "shapes": 3,
+      "area_px": 933909
+    },
+    {
+      "stem": "辉钼矿 （-）新 2",
+      "image": "图片补充\\辉钼矿 （-）新 2.jpg",
+      "json": "新建文件夹\\辉钼矿 （-）新 2.json",
+      "labels": {
+        "molybdenite": 2
+      },
+      "shapes": 2,
+      "area_px": 411163
+    },
+    {
+      "stem": "辉钼矿（-）2",
+      "image": "图片补充\\辉钼矿（-）2.jpg",
+      "json": "新建文件夹\\辉钼矿（-）2.json",
+      "labels": {
+        "molybdenite": 1
+      },
+      "shapes": 1,
+      "area_px": 6913281
+    },
+    {
+      "stem": "辉钼矿（-）3",
+      "image": "图片补充\\辉钼矿（-）3.jpg",
+      "json": "新建文件夹\\辉钼矿（-）3.json",
+      "labels": {
+        "molybdenite": 5
+      },
+      "shapes": 5,
+      "area_px": 7465313
+    },
+    {
+      "stem": "辉钼矿（-）4",
+      "image": "图片补充\\辉钼矿（-）4.jpg",
+      "json": "新建文件夹\\辉钼矿（-）4.json",
+      "labels": {
+        "molybdenite": 1
+      },
+      "shapes": 1,
+      "area_px": 7153730
+    },
+    {
+      "stem": "辉铋矿（-）1",
+      "image": "镜下薄片2\\辉铋矿（-）1.jpg",
+      "json": "新建文件夹\\辉铋矿（-）1.json",
+      "labels": {
+        "bismuthinite": 1
+      },
+      "shapes": 1,
+      "area_px": 3950784
+    },
+    {
+      "stem": "辉铋矿（-）2",
+      "image": "镜下薄片2\\辉铋矿（-）2.jpg",
+      "json": "新建文件夹\\辉铋矿（-）2.json",
+      "labels": {
+        "bismuthinite": 2
+      },
+      "shapes": 2,
+      "area_px": 3986616
+    },
+    {
+      "stem": "辉铋矿（-）3",
+      "image": "镜下薄片2\\辉铋矿（-）3.jpg",
+      "json": "新建文件夹\\辉铋矿（-）3.json",
+      "labels": {
+        "bismuthinite": 9
+      },
+      "shapes": 9,
+      "area_px": 5633742
+    },
+    {
+      "stem": "辉铋矿（-）4",
+      "image": "镜下薄片2\\辉铋矿（-）4.jpg",
+      "json": "新建文件夹\\辉铋矿（-）4.json",
+      "labels": {
+        "bismuthinite": 2
+      },
+      "shapes": 2,
+      "area_px": 1069923
+    },
+    {
+      "stem": "辉铋矿（-）5",
+      "image": "镜下薄片2\\辉铋矿（-）5.jpg",
+      "json": "新建文件夹\\辉铋矿（-）5.json",
+      "labels": {
+        "bismuthinite": 1
+      },
+      "shapes": 1,
+      "area_px": 814880
+    },
+    {
+      "stem": "辰砂（+）1",
+      "image": "镜下薄片2\\辰砂（+）1.jpg",
+      "json": "新建文件夹\\辰砂（+）1.json",
+      "labels": {
+        "cinnabar": 4
+      },
+      "shapes": 4,
+      "area_px": 6031358
+    },
+    {
+      "stem": "辰砂（+）2",
+      "image": "镜下薄片2\\辰砂（+）2.jpg",
+      "json": "新建文件夹\\辰砂（+）2.json",
+      "labels": {
+        "cinnabar": 7
+      },
+      "shapes": 7,
+      "area_px": 2916093
+    },
+    {
+      "stem": "辰砂（+）3",
+      "image": "镜下薄片2\\辰砂（+）3.jpg",
+      "json": "新建文件夹\\辰砂（+）3.json",
+      "labels": {
+        "cinnabar": 1
+      },
+      "shapes": 1,
+      "area_px": 6440954
+    },
+    {
+      "stem": "辰砂（+）4",
+      "image": "镜下薄片2\\辰砂（+）4.jpg",
+      "json": "新建文件夹\\辰砂（+）4.json",
+      "labels": {
+        "cinnabar": 1
+      },
+      "shapes": 1,
+      "area_px": 3694965
+    },
+    {
+      "stem": "辰砂（+）5",
+      "image": "镜下薄片2\\辰砂（+）5.jpg",
+      "json": "新建文件夹\\辰砂（+）5.json",
+      "labels": {
+        "cinnabar": 1
+      },
+      "shapes": 1,
+      "area_px": 1067477
+    },
+    {
+      "stem": "辰砂（-）1",
+      "image": "镜下薄片2\\辰砂（-）1.jpg",
+      "json": "新建文件夹\\辰砂（-）1.json",
+      "labels": {
+        "cinnabar": 3
+      },
+      "shapes": 3,
+      "area_px": 5897188
+    },
+    {
+      "stem": "辰砂（-）2",
+      "image": "镜下薄片2\\辰砂（-）2.jpg",
+      "json": "新建文件夹\\辰砂（-）2.json",
+      "labels": {
+        "cinnabar": 8
+      },
+      "shapes": 8,
+      "area_px": 2458490
+    },
+    {
+      "stem": "辰砂（-）3",
+      "image": "镜下薄片2\\辰砂（-）3.jpg",
+      "json": "新建文件夹\\辰砂（-）3.json",
+      "labels": {
+        "cinnabar": 1
+      },
+      "shapes": 1,
+      "area_px": 6176363
+    },
+    {
+      "stem": "辰砂（-）4",
+      "image": "镜下薄片2\\辰砂（-）4.jpg",
+      "json": "新建文件夹\\辰砂（-）4.json",
+      "labels": {
+        "cinnabar": 2
+      },
+      "shapes": 2,
+      "area_px": 3418147
+    },
+    {
+      "stem": "辰砂（-）5",
+      "image": "镜下薄片2\\辰砂（-）5.jpg",
+      "json": "新建文件夹\\辰砂（-）5.json",
+      "labels": {
+        "cinnabar": 3
+      },
+      "shapes": 3,
+      "area_px": 984312
+    },
+    {
+      "stem": "铬铁矿（-）1",
+      "image": "镜下薄片2\\铬铁矿（-）1.jpg",
+      "json": "新建文件夹\\铬铁矿（-）1.json",
+      "labels": {
+        "chromite": 25
+      },
+      "shapes": 25,
+      "area_px": 6423516
+    },
+    {
+      "stem": "铬铁矿（-）2",
+      "image": "镜下薄片2\\铬铁矿（-）2.jpg",
+      "json": "新建文件夹\\铬铁矿（-）2.json",
+      "labels": {
+        "chromite": 12
+      },
+      "shapes": 12,
+      "area_px": 5178002
+    },
+    {
+      "stem": "铬铁矿（-）3",
+      "image": "镜下薄片2\\铬铁矿（-）3.jpg",
+      "json": "新建文件夹\\铬铁矿（-）3.json",
+      "labels": {
+        "chromite": 9
+      },
+      "shapes": 9,
+      "area_px": 5276821
+    },
+    {
+      "stem": "铬铁矿（-）4",
+      "image": "镜下薄片2\\铬铁矿（-）4.jpg",
+      "json": "新建文件夹\\铬铁矿（-）4.json",
+      "labels": {
+        "chromite": 27
+      },
+      "shapes": 27,
+      "area_px": 5941802
+    },
+    {
+      "stem": "铬铁矿（-）5",
+      "image": "镜下薄片2\\铬铁矿（-）5.jpg",
+      "json": "新建文件夹\\铬铁矿（-）5.json",
+      "labels": {
+        "chromite": 16
+      },
+      "shapes": 16,
+      "area_px": 5696865
+    },
+    {
+      "stem": "闪锌矿（-）2",
+      "image": "镜下薄片2\\闪锌矿（-）2.jpg",
+      "json": "新建文件夹\\闪锌矿（-）2.json",
+      "labels": {
+        "sphalerite": 11
+      },
+      "shapes": 11,
+      "area_px": 4288444
+    },
+    {
+      "stem": "闪锌矿（-）3",
+      "image": "镜下薄片2\\闪锌矿（-）3.jpg",
+      "json": "已完成\\闪锌矿（-）3.json",
+      "labels": {
+        "sphalerite": 28
+      },
+      "shapes": 28,
+      "area_px": 11264720
+    },
+    {
+      "stem": "闪锌矿（-）4",
+      "image": "镜下薄片2\\闪锌矿（-）4.jpg",
+      "json": "已完成\\闪锌矿（-）4.json",
+      "labels": {
+        "sphalerite": 14
+      },
+      "shapes": 14,
+      "area_px": 2855551
+    },
+    {
+      "stem": "闪锌矿（-）5",
+      "image": "镜下薄片2\\闪锌矿（-）5.jpg",
+      "json": "已完成\\闪锌矿（-）5.json",
+      "labels": {
+        "sphalerite": 3
+      },
+      "shapes": 3,
+      "area_px": 8929870
+    },
+    {
+      "stem": "雌黄（+）1",
+      "image": "镜下薄片2\\雌黄（+）1.jpg",
+      "json": "镜下薄片2\\雌黄（+）1.json",
+      "labels": {
+        "orpiment": 23
+      },
+      "shapes": 23,
+      "area_px": 9428432
+    },
+    {
+      "stem": "雌黄（+）2",
+      "image": "镜下薄片2\\雌黄（+）2.jpg",
+      "json": "镜下薄片2\\雌黄（+）2.json",
+      "labels": {
+        "orpiment": 17
+      },
+      "shapes": 17,
+      "area_px": 7292681
+    },
+    {
+      "stem": "雌黄（+）3",
+      "image": "镜下薄片2\\雌黄（+）3.jpg",
+      "json": "镜下薄片2\\雌黄（+）3.json",
+      "labels": {
+        "orpiment": 438
+      },
+      "shapes": 438,
+      "area_px": 3128342
+    },
+    {
+      "stem": "雌黄（+）4",
+      "image": "镜下薄片2\\雌黄（+）4.jpg",
+      "json": "镜下薄片2\\雌黄（+）4.json",
+      "labels": {
+        "orpiment": 506
+      },
+      "shapes": 506,
+      "area_px": 8937846
+    },
+    {
+      "stem": "雌黄（+）5",
+      "image": "镜下薄片2\\雌黄（+）5.jpg",
+      "json": "镜下薄片2\\雌黄（+）5.json",
+      "labels": {
+        "orpiment": 40
+      },
+      "shapes": 40,
+      "area_px": 8065040
+    },
+    {
+      "stem": "雌黄（-）1",
+      "image": "镜下薄片2\\雌黄（-）1.jpg",
+      "json": "镜下薄片2\\雌黄（-）1.json",
+      "labels": {
+        "orpiment": 26
+      },
+      "shapes": 26,
+      "area_px": 6965854
+    },
+    {
+      "stem": "雌黄（-）2",
+      "image": "镜下薄片2\\雌黄（-）2.jpg",
+      "json": "镜下薄片2\\雌黄（-）2.json",
+      "labels": {
+        "orpiment": 83
+      },
+      "shapes": 83,
+      "area_px": 6072311
+    },
+    {
+      "stem": "雌黄（-）3",
+      "image": "镜下薄片2\\雌黄（-）3.jpg",
+      "json": "镜下薄片2\\雌黄（-）3.json",
+      "labels": {
+        "orpiment": 98
+      },
+      "shapes": 98,
+      "area_px": 4117303
+    },
+    {
+      "stem": "雌黄（-）4",
+      "image": "镜下薄片2\\雌黄（-）4.jpg",
+      "json": "镜下薄片2\\雌黄（-）4.json",
+      "labels": {
+        "orpiment": 18
+      },
+      "shapes": 18,
+      "area_px": 7014342
+    },
+    {
+      "stem": "雌黄（-）5",
+      "image": "镜下薄片2\\雌黄（-）5.jpg",
+      "json": "镜下薄片2\\雌黄（-）5.json",
+      "labels": {
+        "orpiment": 38
+      },
+      "shapes": 38,
+      "area_px": 6335610
+    },
+    {
+      "stem": "黄铁矿新（-）1",
+      "image": "图片补充\\黄铁矿新（-）1.jpg",
+      "json": "已完成\\黄铁矿新（-）1.json",
+      "labels": {
+        "pyrite": 4
+      },
+      "shapes": 4,
+      "area_px": 13735863
+    },
+    {
+      "stem": "黄铁矿新（-）2",
+      "image": "图片补充\\黄铁矿新（-）2.jpg",
+      "json": "已完成\\黄铁矿新（-）2.json",
+      "labels": {
+        "pyrite": 1
+      },
+      "shapes": 1,
+      "area_px": 4614378
+    },
+    {
+      "stem": "黄铁矿新（-）3",
+      "image": "图片补充\\黄铁矿新（-）3.jpg",
+      "json": "已完成\\黄铁矿新（-）3.json",
+      "labels": {
+        "pyrite": 8
+      },
+      "shapes": 8,
+      "area_px": 5606058
+    },
+    {
+      "stem": "黄铁矿新（-）4",
+      "image": "图片补充\\黄铁矿新（-）4.jpg",
+      "json": "已完成\\黄铁矿新（-）4.json",
+      "labels": {
+        "pyrite": 9
+      },
+      "shapes": 9,
+      "area_px": 8332495
+    },
+    {
+      "stem": "黄铁矿新（-）5",
+      "image": "图片补充\\黄铁矿新（-）5.jpg",
+      "json": "已完成\\黄铁矿新（-）5.json",
+      "labels": {
+        "pyrite": 7
+      },
+      "shapes": 7,
+      "area_px": 7820397
+    },
+    {
+      "stem": "黄铜矿新（-）1",
+      "image": "图片补充\\黄铜矿新（-）1.jpg",
+      "json": "已完成\\黄铜矿新（-）1.json",
+      "labels": {
+        "chalcopyrite": 9
+      },
+      "shapes": 9,
+      "area_px": 2874581
+    },
+    {
+      "stem": "黄铜矿新（-）2",
+      "image": "图片补充\\黄铜矿新（-）2.jpg",
+      "json": "已完成\\黄铜矿新（-）2.json",
+      "labels": {
+        "chalcopyrite": 5
+      },
+      "shapes": 5,
+      "area_px": 702132
+    },
+    {
+      "stem": "黄铜矿新（-）3",
+      "image": "图片补充\\黄铜矿新（-）3.jpg",
+      "json": "已完成\\黄铜矿新（-）3.json",
+      "labels": {
+        "chalcopyrite": 5
+      },
+      "shapes": 5,
+      "area_px": 844135
+    },
+    {
+      "stem": "黄铜矿新（-）4",
+      "image": "图片补充\\黄铜矿新（-）4.jpg",
+      "json": "已完成\\黄铜矿新（-）4.json",
+      "labels": {
+        "chalcopyrite": 4
+      },
+      "shapes": 4,
+      "area_px": 1335236
+    },
+    {
+      "stem": "黄铜矿新（-）5",
+      "image": "图片补充\\黄铜矿新（-）5.jpg",
+      "json": "已完成\\黄铜矿新（-）5.json",
+      "labels": {
+        "chalcopyrite": 2
+      },
+      "shapes": 2,
+      "area_px": 1060691
+    },
+    {
+      "stem": "黑钨矿（+）1",
+      "image": "镜下薄片2\\黑钨矿（+）1.jpg",
+      "json": "镜下薄片2\\黑钨矿（+）1.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 15820806
+    },
+    {
+      "stem": "黑钨矿（+）2",
+      "image": "镜下薄片2\\黑钨矿（+）2.jpg",
+      "json": "镜下薄片2\\黑钨矿（+）2.json",
+      "labels": {
+        "wolframite": 9
+      },
+      "shapes": 9,
+      "area_px": 7182434
+    },
+    {
+      "stem": "黑钨矿（+）3",
+      "image": "镜下薄片2\\黑钨矿（+）3.jpg",
+      "json": "镜下薄片2\\黑钨矿（+）3.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 13639340
+    },
+    {
+      "stem": "黑钨矿（+）4",
+      "image": "镜下薄片2\\黑钨矿（+）4.jpg",
+      "json": "镜下薄片2\\黑钨矿（+）4.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 15822659
+    },
+    {
+      "stem": "黑钨矿（+）5",
+      "image": "镜下薄片2\\黑钨矿（+）5.jpg",
+      "json": "镜下薄片2\\黑钨矿（+）5.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 15643955
+    },
+    {
+      "stem": "黑钨矿（-）1",
+      "image": "镜下薄片2\\黑钨矿（-）1.jpg",
+      "json": "镜下薄片2\\黑钨矿（-）1.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 15881778
+    },
+    {
+      "stem": "黑钨矿（-）2",
+      "image": "镜下薄片2\\黑钨矿（-）2.jpg",
+      "json": "镜下薄片2\\黑钨矿（-）2.json",
+      "labels": {
+        "wolframite": 2
+      },
+      "shapes": 2,
+      "area_px": 7326421
+    },
+    {
+      "stem": "黑钨矿（-）3",
+      "image": "镜下薄片2\\黑钨矿（-）3.jpg",
+      "json": "镜下薄片2\\黑钨矿（-）3.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 13542502
+    },
+    {
+      "stem": "黑钨矿（-）4",
+      "image": "镜下薄片2\\黑钨矿（-）4.jpg",
+      "json": "镜下薄片2\\黑钨矿（-）4.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 15822016
+    },
+    {
+      "stem": "黑钨矿（-）5",
+      "image": "镜下薄片2\\黑钨矿（-）5.jpg",
+      "json": "镜下薄片2\\黑钨矿（-）5.json",
+      "labels": {
+        "wolframite": 1
+      },
+      "shapes": 1,
+      "area_px": 15493175
+    },
+    {
+      "stem": "黝铜矿（-）1",
+      "image": "图片补充\\黝铜矿（-）1.jpg",
+      "json": "新建文件夹\\黝铜矿（-）1.json",
+      "labels": {
+        "tetrahedrite": 5
+      },
+      "shapes": 5,
+      "area_px": 14424033
+    },
+    {
+      "stem": "黝铜矿（-）2",
+      "image": "图片补充\\黝铜矿（-）2.jpg",
+      "json": "新建文件夹\\黝铜矿（-）2.json",
+      "labels": {
+        "tetrahedrite": 6
+      },
+      "shapes": 6,
+      "area_px": 8488729
+    },
+    {
+      "stem": "黝铜矿（-）3",
+      "image": "图片补充\\黝铜矿（-）3.jpg",
+      "json": "新建文件夹\\黝铜矿（-）3.json",
+      "labels": {
+        "tetrahedrite": 4
+      },
+      "shapes": 4,
+      "area_px": 8972995
+    },
+    {
+      "stem": "黝铜矿（-）4",
+      "image": "图片补充\\黝铜矿（-）4.jpg",
+      "json": "新建文件夹\\黝铜矿（-）4.json",
+      "labels": {
+        "tetrahedrite": 6
+      },
+      "shapes": 6,
+      "area_px": 11480155
+    },
+    {
+      "stem": "黝铜矿（-）5",
+      "image": "图片补充\\黝铜矿（-）5.jpg",
+      "json": "新建文件夹\\黝铜矿（-）5.json",
+      "labels": {
+        "tetrahedrite": 3
+      },
+      "shapes": 3,
+      "area_px": 12524912
+    }
+  ],
+  "missing_images": [],
+  "duplicates": [
+    {
+      "stem": "方铅矿（-）5",
+      "identical": false,
+      "entries": [
+        {
+          "json": "已完成\\方铅矿（-）5.json",
+          "shapes": 0,
+          "labels": {},
+          "area_px": 0
+        },
+        {
+          "json": "新建文件夹\\方铅矿（-）5.json",
+          "shapes": 1,
+          "labels": {
+            "galena": 1
+          },
+          "area_px": 15620580
+        }
+      ]
+    },
+    {
+      "stem": "闪锌矿（-）2",
+      "identical": false,
+      "entries": [
+        {
+          "json": "已完成\\闪锌矿（-）2.json",
+          "shapes": 10,
+          "labels": {
+            "sphalerite": 10
+          },
+          "area_px": 3671799
+        },
+        {
+          "json": "新建文件夹\\闪锌矿（-）2.json",
+          "shapes": 11,
+          "labels": {
+            "sphalerite": 11
+          },
+          "area_px": 4288444
+        }
+      ]
+    },
+    {
+      "stem": "闪锌矿（-）3",
+      "identical": false,
+      "entries": [
+        {
+          "json": "已完成\\闪锌矿（-）3.json",
+          "shapes": 28,
+          "labels": {
+            "sphalerite": 28
+          },
+          "area_px": 11264720
+        },
+        {
+          "json": "新建文件夹\\闪锌矿（-）3.json",
+          "shapes": 8,
+          "labels": {
+            "sphalerite": 8
+          },
+          "area_px": 4810205
+        }
+      ]
+    },
+    {
+      "stem": "闪锌矿（-）4",
+      "identical": false,
+      "entries": [
+        {
+          "json": "已完成\\闪锌矿（-）4.json",
+          "shapes": 14,
+          "labels": {
+            "sphalerite": 14
+          },
+          "area_px": 2855551
+        },
+        {
+          "json": "新建文件夹\\闪锌矿（-）4.json",
+          "shapes": 5,
+          "labels": {
+            "sphalerite": 5
+          },
+          "area_px": 5373594
+        }
+      ]
+    },
+    {
+      "stem": "闪锌矿（-）5",
+      "identical": false,
+      "entries": [
+        {
+          "json": "已完成\\闪锌矿（-）5.json",
+          "shapes": 3,
+          "labels": {
+            "sphalerite": 3
+          },
+          "area_px": 8929870
+        },
+        {
+          "json": "新建文件夹\\闪锌矿（-）5.json",
+          "shapes": 2,
+          "labels": {
+            "sphalerite": 2
+          },
+          "area_px": 9433062
+        }
+      ]
+    },
+    {
+      "stem": "黄铁矿新（-）1",
+      "identical": true,
+      "entries": [
+        {
+          "json": "已完成\\黄铁矿新（-）1.json",
+          "shapes": 4,
+          "labels": {
+            "pyrite": 4
+          },
+          "area_px": 13735863
+        },
+        {
+          "json": "新建文件夹\\黄铁矿新（-）1.json",
+          "shapes": 4,
+          "labels": {
+            "pyrite": 4
+          },
+          "area_px": 13735863
+        }
+      ]
+    },
+    {
+      "stem": "黄铁矿新（-）2",
+      "identical": true,
+      "entries": [
+        {
+          "json": "已完成\\黄铁矿新（-）2.json",
+          "shapes": 1,
+          "labels": {
+            "pyrite": 1
+          },
+          "area_px": 4614378
+        },
+        {
+          "json": "新建文件夹\\黄铁矿新（-）2.json",
+          "shapes": 1,
+          "labels": {
+            "pyrite": 1
+          },
+          "area_px": 4614378
+        }
+      ]
+    },
+    {
+      "stem": "黄铁矿新（-）3",
+      "identical": true,
+      "entries": [
+        {
+          "json": "已完成\\黄铁矿新（-）3.json",
+          "shapes": 8,
+          "labels": {
+            "pyrite": 8
+          },
+          "area_px": 5606058
+        },
+        {
+          "json": "新建文件夹\\黄铁矿新（-）3.json",
+          "shapes": 8,
+          "labels": {
+            "pyrite": 8
+          },
+          "area_px": 5606058
+        }
+      ]
+    }
+  ],
+  "empty": []
+}

@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader
 import segmentation_models_pytorch as smp
 
 from training.class_balance import compute_class_weights
+from training.crop_dataset import CropDataset
 from training.dataset import ThinSectionDataset
 from training.evaluate import confusion_matrix, mean_iou
 
@@ -54,6 +55,10 @@ def main() -> None:
     parser.add_argument("--epochs", default=30, type=int)
     parser.add_argument("--batch-size", default=8, type=int)
     parser.add_argument("--size", default=512, type=int)
+    parser.add_argument("--crops-per-image", default=1, type=int)
+    parser.add_argument("--crop-source", default=0, type=int)
+    parser.add_argument("--foreground-prob", default=0.0, type=float)
+    parser.add_argument("--val-crop", action="store_true")
     parser.add_argument("--num-workers", default=2, type=int)
     parser.add_argument("--out", default=Path("checkpoints/best.pt"), type=Path)
     args = parser.parse_args()
@@ -61,16 +66,40 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     train_images, train_masks = load_split(args.train_manifest)
     val_images, val_masks = load_split(args.val_manifest)
-    train_loader = DataLoader(
-        ThinSectionDataset(
+    source_size = args.crop_source or args.size
+    if args.crops_per_image > 1:
+        train_dataset = CropDataset(
+            train_images,
+            train_masks,
+            args.size,
+            crops_per_image=args.crops_per_image,
+            foreground_prob=args.foreground_prob,
+            train=not args.no_augment,
+            source_size=source_size,
+        )
+        print(
+            f"train=crop crops_per_image={args.crops_per_image} "
+            f"source_size={source_size} foreground_prob={args.foreground_prob}",
+            flush=True,
+        )
+    else:
+        train_dataset = ThinSectionDataset(
             train_images, train_masks, args.size, train=not args.no_augment
-        ),
+        )
+    train_loader = DataLoader(
+        train_dataset,
         batch_size=args.batch_size,
         shuffle=True,
         num_workers=args.num_workers,
     )
+    if args.val_crop:
+        val_dataset = CropDataset(
+            val_images, val_masks, args.size, center=True, source_size=source_size
+        )
+    else:
+        val_dataset = ThinSectionDataset(val_images, val_masks, args.size)
     val_loader = DataLoader(
-        ThinSectionDataset(val_images, val_masks, args.size),
+        val_dataset,
         batch_size=args.batch_size,
         num_workers=args.num_workers,
     )

@@ -1,0 +1,23 @@
+{
+  "version": "ore_v1",
+  "labels": {
+    "Pyrite": "pyrite",
+    "pyrite": "pyrite",
+    "黄铁矿": "pyrite",
+    "Chalcopyrite": "chalcopyrite",
+    "chalcopyrite": "chalcopyrite",
+    "黄铜矿": "chalcopyrite",
+    "Galena": "galena",
+    "galena": "galena",
+    "方铅矿": "galena",
+    "Sphalerite": "sphalerite",
+    "sphalerite": "sphalerite",
+    "闪锌矿": "sphalerite",
+    "Magnetite": "magnetite",
+    "magnetite": "magnetite",
+    "磁铁矿": "magnetite",
+    "Hematite": "hematite",
+    "hematite": "hematite",
+    "赤铁矿": "hematite"
+  }
+}

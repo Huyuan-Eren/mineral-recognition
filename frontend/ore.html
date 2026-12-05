@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜下 · 金属矿物分析</title>
+<style>
+:root{
+  --bg:#EDF1EF; --surface:#FFFFFF; --ink:#16201C; --muted:#5C6B64;
+  --line:rgba(22,32,28,.14); --line-strong:rgba(22,32,28,.30);
+  --teal:#167F83; --gold:#C09A3E; --magenta:#A8437E; --slate:#7A8FA6; --dark:#3A3F3C;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","Consolas","SFMono-Regular",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:30px 44px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.brand{font-family:var(--serif);font-size:25px;letter-spacing:.05em;line-height:1.1}
+.brand small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:8px;font-weight:400}
+.meta{font-family:var(--mono);font-size:11px;line-height:1.95;color:var(--muted);text-align:right;white-space:nowrap}
+.meta b{color:var(--ink);font-weight:500}
+.levy{height:5px;margin:20px 0 36px;border-radius:1px;background:linear-gradient(90deg,#4a4a4a,#cfcfcf,#eee3a6,#efc06a,#d8604f,#7c86c9,#68a877,#eed478,#d8604f,#8a6bc9)}
+main{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:56px;align-items:start}
+
+.specimen-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:16px}
+.idline{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted)}
+.idline b{color:var(--ink);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:7px 11px;cursor:pointer}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+.field{position:relative;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#0c0f0e;border:1px solid var(--line-strong);box-shadow:0 24px 60px -32px rgba(22,32,28,.55)}
+.field img{width:100%;height:100%;object-fit:cover;display:block;animation:focusIn .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes focusIn{from{filter:blur(9px) saturate(.8);transform:scale(1.04)}to{filter:none;transform:none}}
+.overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .28s ease}
+.field.view-overlay .overlay,.field.view-mask .overlay{opacity:1}
+.field.view-mask img{filter:grayscale(1) brightness(1.75) contrast(.55);opacity:.4}
+.reticle{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.reticle::before,.reticle::after{content:"";position:absolute;background:rgba(255,255,255,.6);box-shadow:0 0 2px rgba(0,0,0,.7)}
+.reticle::before{left:0;right:0;top:50%;height:1px}
+.reticle::after{top:0;bottom:0;left:50%;width:1px}
+.field.real .overlay{display:none}
+.field-tag{position:absolute;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.82);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.field-tag.left{left:14px;top:14px}
+.field-tag.right{right:14px;top:14px}
+.scalebar{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);font-family:var(--mono);font-size:9px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.scalebar i{display:block;width:52px;height:5px;border:1px solid rgba(255,255,255,.85);border-top:0}
+.viewbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:14px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:block}
+.uploadrow{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:13px;padding:9px 16px;border-radius:2px;cursor:pointer;letter-spacing:.02em}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.status{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.progress{display:inline-block;width:110px;height:4px;background:rgba(22,32,28,.12);overflow:hidden;vertical-align:middle;margin-left:6px}
+.progress i{display:block;width:40%;height:100%;background:var(--teal);animation:slide 1.1s linear infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.samples{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sample-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.sample-note{font-family:var(--mono);font-size:9px;color:var(--muted)}
+#video{width:100%;max-width:420px;margin-top:12px;border-radius:3px;background:#000}
+#shutter{margin-top:8px}
+
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);margin:2px 0 10px}
+.rock{font-family:var(--serif);font-size:40px;line-height:1.15;margin:0 0 4px;letter-spacing:.02em}
+.rock .conf{display:inline-block;vertical-align:middle;margin-left:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--teal);border:1px solid rgba(22,127,131,.4);padding:3px 7px;border-radius:2px}
+.trace-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted);margin:16px 0 8px}
+.trace{display:flex;gap:8px;flex-wrap:wrap}
+.trace code{font-family:var(--mono);font-size:11px;padding:4px 8px;border:1px solid var(--line);border-radius:2px;color:var(--ink);background:rgba(255,255,255,.5)}
+h2{font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:600;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.mini{display:flex;height:8px;background:rgba(22,32,28,.06);margin:2px 0 7px}
+.mini i{display:block;height:100%;transform-origin:left;animation:grow .9s .25s cubic-bezier(.2,.7,.2,1) both}
+.mini-note{font-family:var(--mono);font-size:10px;color:var(--muted);margin:0}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cards{display:grid;gap:0;border-top:1px solid var(--line)}
+.card{display:grid;grid-template-columns:92px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.card-name{font-family:var(--serif);font-size:17px;line-height:1.3}
+.card-name span{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em;margin-top:3px}
+.card dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.card dl div{display:flex;gap:8px;font-size:12px;line-height:1.55}
+.card dt{color:var(--muted);white-space:nowrap}
+.card dd{margin:0}
+.card-conf{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.kb-status{font-family:var(--mono);font-size:10px;color:var(--muted);margin:-4px 0 10px;letter-spacing:.04em}
+.kb-status.ok{color:var(--teal)}
+.kb-status.off{color:var(--gold)}
+.quality-banner{margin:0 0 12px;padding:8px 10px;border:1px solid rgba(192,154,62,.5);background:rgba(192,154,62,.10);color:#7a5c14;font-size:12px;line-height:1.5}
+.quality-banner[hidden]{display:none}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.fine{margin-top:26px;font-size:11px;line-height:1.7;color:var(--muted)}
+.fine a{color:var(--muted)}
+
+/* C 台账 */
+.ledger{margin-top:38px;border-top:2px solid var(--ink);padding-top:20px}
+.ledger-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.ledger-head h2{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:500;margin:0;padding:0;border:0}
+.ledger-head span{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cum{display:flex;height:9px;margin-bottom:24px}
+.cum i{height:100%;transform-origin:left;animation:grow 1s .2s cubic-bezier(.2,.7,.2,1) both}
+.ledger-grid{display:grid;grid-template-columns:repeat(5,1fr)}
+.ledger-item{padding:0 18px;border-left:1px solid var(--line)}
+.ledger-item:first-child{padding-left:0;border-left:0}
+.ledger-item .swatch{height:3px;margin-bottom:12px}
+.ledger-item .pct{font-family:var(--serif);font-size:46px;line-height:1;letter-spacing:-.02em}
+.ledger-item .pct em{font-family:var(--mono);font-style:normal;font-size:13px;color:var(--muted);margin-left:2px}
+.ledger-item .zh{font-size:13px;margin-top:8px}
+.ledger-item .en{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-top:2px}
+
+@media (max-width:980px){
+  .wrap{padding:22px 22px 48px}
+  main{grid-template-columns:1fr;gap:36px}
+  .field{max-width:560px;margin:0 auto}
+  .rock{font-size:32px}
+  .card{grid-template-columns:80px 1fr}
+  .card dl{grid-template-columns:1fr}
+  .ledger-grid{grid-template-columns:repeat(2,1fr);gap:22px 0}
+  .ledger-item:nth-child(3){padding-left:0;border-left:0}
+}
+@media (min-width:981px){
+  .ledger-grid{grid-template-columns:repeat(4,1fr);row-gap:30px}
+  .ledger-item:nth-child(4n+1){padding-left:0;border-left:0}
+}
+.mini i,.cum i{animation:none!important;transform:none!important}
+.btn[aria-disabled="true"],.btn:disabled{opacity:.45;cursor:not-allowed}
+.sample.on{border-color:var(--ink);background:rgba(22,32,28,.07);font-weight:600}
+.demo-banner{border:1px solid rgba(192,154,62,.55);background:rgba(192,154,62,.12);color:#7a5c14;font-size:12px;line-height:1.6;padding:9px 12px;margin:0 0 14px}
+@media (max-width:720px){
+  .ledger-grid{grid-template-columns:repeat(2,1fr);row-gap:24px}
+  .ledger-item:nth-child(2n+1){padding-left:0;border-left:0}
+  header{flex-direction:column;align-items:flex-start;gap:12px}
+  .meta{text-align:left;white-space:normal}
+  .specimen-head{flex-wrap:wrap;gap:10px}
+  .seg{flex-wrap:wrap}
+  .trace code{word-break:break-word}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">镜下 · 金属矿物分析<small>ORE MINERAL ANALYZER</small></div>
+    <div class="meta">
+      样品 <b>ORE-DEMO-001</b><br>
+      矿石光片 · 反射光 · 10× 物镜<br>
+      <b id="modeTag">演示数据 · 演示模式</b>
+    </div>
+  </header>
+  <div class="levy" aria-hidden="true"></div>
+
+  <main>
+    <section class="specimen">
+      <div class="specimen-head">
+        <div class="idline">视域 01 / <b>矿石光片扫描</b></div>
+        <div class="seg" role="group" aria-label="照明方式">
+          <button class="pol on" data-pol="ppl" type="button">单反射光</button>
+          <button class="pol" data-pol="xpl" type="button" disabled title="公开演示图暂未提供正交照片">正交（检偏）</button>
+        </div>
+      </div>
+
+      <div class="field view-overlay" id="field">
+        <img id="fieldImg" src="assets/img/ore/ore_pyrite.jpg" alt="反射光下的矿石光片演示图像">
+        <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="19,29 54,17 71,39 63,70 29,76 17,51" fill="#FFA52F" fill-opacity=".40" stroke="#b26a12" stroke-width=".35"/>
+          <polygon points="71,19 93,27 91,60 72,68 66,44" fill="#05ACC6" fill-opacity=".40" stroke="#03758a" stroke-width=".35"/>
+          <polygon points="4,24 20,29 18,60 5,55" fill="#B500FF" fill-opacity=".42" stroke="#7d00b3" stroke-width=".35"/>
+          <polygon points="7,63 27,67 31,87 9,89" fill="#018700" fill-opacity=".40" stroke="#015c00" stroke-width=".35"/>
+          <polygon points="54,80 65,77 67,91 55,93" fill="#97FF00" fill-opacity=".45" stroke="#5f9e00" stroke-width=".35"/>
+          <polygon points="74,72 88,70 90,86 76,88" fill="#FF8EC8" fill-opacity=".42" stroke="#b35a86" stroke-width=".35"/>
+        </svg>
+        <div class="reticle" aria-hidden="true"></div>
+        <div class="field-tag left" id="fieldMetaLeft">10× · 反射光</div>
+        <div class="field-tag right" id="polTag">RL</div>
+        <div class="scalebar"><i></i><span>200 μm</span></div>
+      </div>
+
+      <div class="viewbar">
+        <div class="seg" role="group" aria-label="显示方式">
+          <button class="view" data-view="orig" type="button">原图</button>
+          <button class="view on" data-view="overlay" type="button">分割叠加</button>
+          <button class="view" data-view="mask" type="button">掩膜</button>
+        </div>
+        <div class="legend" id="legend">
+          <span><i style="background:#FFA52F"></i>黄铁矿</span>
+          <span><i style="background:#05ACC6"></i>黄铜矿</span>
+          <span><i style="background:#B500FF"></i>方铅矿</span>
+          <span><i style="background:#018700"></i>闪锌矿</span>
+          <span><i style="background:#97FF00"></i>磁铁矿</span>
+          <span><i style="background:#FF8EC8"></i>赤铁矿</span>
+        </div>
+      </div>
+
+      <div class="uploadrow">
+        <label class="btn" title="上传矿石光片照片进行推理">上传矿石光片<input id="file" type="file" accept="image/*" hidden></label>
+        <button class="btn ghost" id="camera" type="button" aria-disabled="true" title="金属模型接入后启用">拍照</button>
+        <span class="status" id="status" role="status"></span>
+        <span class="progress" id="progress" hidden><i></i></span>
+      </div>
+      <div class="samples">
+        <span class="sample-label">示例光片</span>
+        <button class="btn ghost sample" data-src="assets/img/ore/ore_pyrite.jpg" data-sample="pyrite" type="button">煤系黄铁矿</button>
+        <button class="btn ghost sample" data-src="assets/img/ore/ore_chalcopyrite.jpg" data-sample="chalcopyrite" type="button">铜矿石（黄铜矿）</button>
+        <span class="sample-note">Geomartin / Silvia Omodeo Salé · Wikimedia Commons · CC BY-SA 4.0</span>
+      </div>
+      <video id="video" hidden playsinline></video>
+      <button class="btn" id="shutter" type="button" hidden>拍摄</button>
+    </section>
+
+    <section class="report">
+      <p class="eyebrow">鉴定记录 · <span id="sourceTag">演示数据</span></p>
+      <p class="demo-banner" id="demoBanner">演示域：公开反射光图 + 示意占比，尚未接入金属模型；含量与定名均为示意，不作为鉴定结果。</p>
+      <p class="quality-banner" id="qualityBanner" hidden></p>
+      <h1 class="rock"><span id="rockName">多金属硫化物矿石（示意）</span><span class="conf" id="rockConf">0.68</span></h1>
+      <p class="trace-label">示意依据</p>
+      <div class="trace" id="trace">
+        <code>pyrite 0.42 ≥ 0.30</code>
+        <code>chalcopyrite 0.10 ≥ 0.08</code>
+      </div>
+
+      <h2>矿物组成</h2>
+      <div class="mini" id="mini" aria-hidden="true"></div>
+      <p class="mini-note">体积分数示意 · 明细见下方台账</p>
+
+      <h2>矿物信息</h2>
+      <p class="kb-status" id="kbStatus">知识库 · 读取中…</p>
+      <div class="cards" id="cards"></div>
+
+      <p class="fine" id="finePrint">本页为金属矿物演示稿：结果为示意数据，尚未接入模型。光片照片：<a href="https://commons.wikimedia.org/wiki/File:Semifusinite_and_pyrite.jpg">Semifusinite and pyrite</a>（Silvia Omodeo Salé）与 <a href="https://commons.wikimedia.org/wiki/File:Mt_Mulga-ccp-bnt.JPG">Mt Mulga-ccp-bnt</a>（Geomartin），Wikimedia Commons，CC BY-SA 4.0。</p>
+    </section>
+  </main>
+
+  <section class="ledger">
+    <div class="ledger-head">
+      <h2>矿物含量 · MODAL ABUNDANCE</h2>
+      <span id="ledgerNote">合计 100% · 按体积分数示意</span>
+    </div>
+    <div class="cum" id="cum" aria-hidden="true"></div>
+    <div class="ledger-grid" id="ledger"></div>
+  </section>
+</div>
+
+<script>
+
+const MINERALS = [
+  {key:"pyrite", zh:"黄铁矿", en:"PYRITE", color:"#FFA52F", formula:"FeS₂", hardness:"6–6.5", cleavage:"无解理", luster:"金属光泽", optical:"反射色浅黄白，R≈54%，等轴均质性，无双反射、无内反射"},
+  {key:"chalcopyrite", zh:"黄铜矿", en:"CHALCOPYRITE", color:"#05ACC6", formula:"CuFeS₂", hardness:"3.5–4", cleavage:"裂开不完全", luster:"金属光泽", optical:"反射色亮黄，R≈45%，弱双反射，弱非均质性"},
+  {key:"galena", zh:"方铅矿", en:"GALENA", color:"#B500FF", formula:"PbS", hardness:"2.5", cleavage:"三组完全解理", luster:"金属光泽", optical:"反射色亮白，R≈43%，均质性，解理三角孔常见"},
+  {key:"sphalerite", zh:"闪锌矿", en:"SPHALERITE", color:"#018700", formula:"ZnS", hardness:"3.5–4", cleavage:"六组完全解理", luster:"金属—半金属光泽", optical:"反射色灰，R≈17%，均质性，内反射常见（淡黄/褐红）"},
+  {key:"magnetite", zh:"磁铁矿", en:"MAGNETITE", color:"#97FF00", formula:"Fe₃O₄", hardness:"5.5–6.5", cleavage:"无解理", luster:"金属—半金属光泽", optical:"反射色灰，R≈20%，均质性，无内反射，常见八面体自形晶"},
+  {key:"hematite", zh:"赤铁矿", en:"HEMATITE", color:"#FF8EC8", formula:"Fe₂O₃", hardness:"5–6", cleavage:"无解理", luster:"金属—半金属光泽", optical:"反射色灰白，R≈27%，双反射明显，非均质性明显，细粒见红色内反射"}
+];
+
+const SAMPLES = {
+  pyrite: {
+    img: "assets/img/ore/ore_pyrite.jpg",
+    alt: "反射光下煤系样品中的黄铁矿颗粒",
+    title: "煤系黄铁矿矿石（示意）",
+    conf: 0.71,
+    trace: ["pyrite 0.42 ≥ 0.30", "chalcopyrite 0.10 ≥ 0.08"],
+    ratios: {pyrite:0.42, chalcopyrite:0.10, galena:0.06, sphalerite:0.05, magnetite:0.08, hematite:0.04, background:0.19, unknown:0.06}
+  },
+  chalcopyrite: {
+    img: "assets/img/ore/ore_chalcopyrite.jpg",
+    alt: "反射光下黄铜矿与斑铜矿交生体",
+    title: "黄铜矿型铜矿石（示意）",
+    conf: 0.66,
+    trace: ["chalcopyrite 0.36 ≥ 0.25", "magnetite 0.10 ≥ 0.08"],
+    ratios: {pyrite:0.12, chalcopyrite:0.36, galena:0.05, sphalerite:0.07, magnetite:0.10, hematite:0.03, background:0.20, unknown:0.07}
+  }
+};
+
+let kbStatusText = "内置演示知识库 · 6 条金属矿物";
+
+async function refreshKnowledgeStatus() {
+  try {
+    const response = await fetch("/api/minerals");
+    if (!response.ok) return;
+    const entries = await response.json();
+    kbStatusText = `知识库 · 接口已加载 ${entries.length} 条金属矿物`;
+    const status = document.getElementById("kbStatus");
+    status.textContent = kbStatusText;
+    status.classList.add("ok");
+  } catch (error) {
+    /* 离线演示时保留内置文案 */
+  }
+}
+
+const field = document.getElementById("field");
+const fieldImg = document.getElementById("fieldImg");
+const status = document.getElementById("status");
+const finePrint = document.getElementById("finePrint");
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeColor(value) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(String(value || "")) ? value : "#9AA39A";
+}
+
+function renderComposition(rows) {
+  const percent = rows.map(m => Math.round(m.ratio * 100));
+  const backgroundIndex = rows.findIndex(m => m.zh === "背景/未识别");
+  const adjustIndex = backgroundIndex >= 0 ? backgroundIndex : rows.length - 1;
+  if (adjustIndex >= 0) {
+    const diff = 100 - percent.reduce((sum, value) => sum + value, 0);
+    percent[adjustIndex] = Math.max(0, percent[adjustIndex] + diff);
+  }
+  const displayed = rows
+    .map((m, index) => ({...m, percent: percent[index]}))
+    .filter(m => m.percent > 0);
+  const segments = displayed
+    .map(m => `<i style="width:${m.percent}%;background:${safeColor(m.color)}"></i>`)
+    .join("");
+  document.getElementById("mini").innerHTML = segments;
+  document.getElementById("cum").innerHTML = segments;
+  document.getElementById("ledger").innerHTML = displayed.map(m => `
+    <div class="ledger-item">
+      <div class="swatch" style="background:${safeColor(m.color)}"></div>
+      <div class="pct">${m.percent}<em>%</em></div>
+      <div class="zh">${escapeHtml(m.zh)}</div>
+      <div class="en">${escapeHtml(m.en)}</div>
+    </div>`).join("");
+  document.getElementById("legend").innerHTML = displayed
+    .filter(m => m.zh !== "背景/未识别" && m.zh !== "未知/低置信")
+    .map(m => `<span><i style="background:${safeColor(m.color)}"></i>${escapeHtml(m.zh)}</span>`)
+    .join("");
+}
+
+function renderCards(items) {
+  document.getElementById("cards").innerHTML = items.map(m => `
+    <article class="card">
+      <div class="card-name">${escapeHtml(m.zh)}<span>${escapeHtml(m.en)}</span>${
+        m.conf ? `<div class="card-conf">平均置信度 ${Number(m.conf).toFixed(2)}</div>` : ""
+      }</div>
+      <dl>
+        <div><dt>化学式</dt><dd>${escapeHtml(m.formula)}</dd></div>
+        <div><dt>硬度</dt><dd>${escapeHtml(m.hardness)}</dd></div>
+        <div><dt>解理</dt><dd>${escapeHtml(m.cleavage)}</dd></div>
+        <div><dt>光泽</dt><dd>${escapeHtml(m.luster)}</dd></div>
+        <div><dt>反射光</dt><dd>${escapeHtml(m.optical)}</dd></div>
+      </dl>
+    </article>`).join("");
+}
+
+function renderRock(name, confidence, trace) {
+  document.getElementById("rockName").textContent = name;
+  const conf = document.getElementById("rockConf");
+  conf.textContent = confidence ? Number(confidence).toFixed(2) : "";
+  conf.hidden = !confidence;
+  const traceLines = trace || [];
+  document.getElementById("trace").innerHTML = traceLines
+    .map(line => `<code>${escapeHtml(line)}</code>`).join("");
+  document.getElementById("trace").hidden = traceLines.length === 0;
+  const traceLabel = document.querySelector(".trace-label");
+  if (traceLabel) traceLabel.hidden = traceLines.length === 0;
+}
+
+let realMode = false;
+let realOriginalUrl = null;
+let realOverlayUrl = null;
+let realMaskUrl = null;
+
+function applyView(mode) {
+  document.querySelectorAll(".view").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.view === mode);
+  });
+  field.classList.remove("view-orig", "view-overlay", "view-mask");
+  field.classList.add("view-" + mode);
+  if (realMode && realOriginalUrl) {
+    const useMask = mode === "mask" && !!realMaskUrl;
+    const target = mode === "orig"
+      ? realOriginalUrl
+      : (useMask ? realMaskUrl : realOverlayUrl);
+    if (target) fieldImg.src = target;
+    field.classList.toggle("view-mask", mode === "mask" && useMask);
+  }
+}
+
+function applySample(key) {
+  const sample = SAMPLES[key];
+  if (!sample) return;
+  realMode = false;
+  realOverlayUrl = null;
+  realMaskUrl = null;
+  field.classList.remove("real");
+  const items = MINERALS
+    .filter(m => (sample.ratios[m.key] || 0) > 0)
+    .map(m => ({...m, ratio: sample.ratios[m.key]}));
+  items.push({zh:"背景/未识别", en:"BACKGROUND", ratio:sample.ratios.background, color:"#C9CEC9"});
+  items.push({zh:"未知/低置信", en:"UNKNOWN", ratio:sample.ratios.unknown, color:"#9AA39A"});
+  renderComposition(items);
+  renderCards(MINERALS);
+  renderRock(sample.title, sample.conf, sample.trace);
+  fieldImg.src = sample.img;
+  fieldImg.alt = sample.alt;
+  document.getElementById("sourceTag").textContent = "演示数据 · 公开光片";
+  document.getElementById("modeTag").textContent = "演示数据 · 未接入模型";
+  document.getElementById("ledgerNote").textContent = "含背景/未知 · 示意占比，四舍五入";
+  document.getElementById("kbStatus").textContent = kbStatusText;
+  document.getElementById("kbStatus").classList.add("ok");
+  document.getElementById("polTag").textContent = "RL 单反射光";
+  document.getElementById("fieldMetaLeft").textContent = "10× · 反射光 · 公开图";
+  document.getElementById("demoBanner").textContent =
+    "演示域：公开反射光图 + 示意占比，尚未接入金属模型；含量与定名均为示意，不作为鉴定结果。";
+  if (realOriginalUrl) {
+    URL.revokeObjectURL(realOriginalUrl);
+    realOriginalUrl = null;
+  }
+  showQuality([]);
+  document.querySelectorAll(".sample").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.sample === key);
+  });
+  finePrint.innerHTML = '本页为金属矿物演示稿：结果为示意数据，尚未接入模型。光片照片：<a href="https://commons.wikimedia.org/wiki/File:Semifusinite_and_pyrite.jpg">Semifusinite and pyrite</a>（Silvia Omodeo Salé）与 <a href="https://commons.wikimedia.org/wiki/File:Mt_Mulga-ccp-bnt.JPG">Mt Mulga-ccp-bnt</a>（Geomartin），Wikimedia Commons，CC BY-SA 4.0。';
+  applyView("overlay");
+}
+
+document.querySelectorAll(".view").forEach(btn => {
+  btn.addEventListener("click", () => applyView(btn.dataset.view));
+});
+
+function applyPrediction(data, objectUrl) {
+  const byKey = Object.fromEntries((data.minerals || []).map(m => [m.key, m]));
+  const segments = data.segments || [];
+  const unknown = Number(data.unknown_ratio || 0);
+  const items = segments.filter(s => s.ratio >= 0.005).map(s => {
+    const card = byKey[s.class];
+    return {
+      zh: card ? card.name_zh : s.class,
+      en: (card ? card.name_en : s.class).toUpperCase(),
+      ratio: s.ratio,
+      color: s.color
+    };
+  });
+  const identified = segments.reduce((sum, s) => sum + s.ratio, 0);
+  const background = Math.max(0, 1 - identified - unknown);
+  if (background >= 0.005) {
+    items.push({zh:"背景/未识别", en:"BACKGROUND", ratio:background, color:"#C9CEC9"});
+  }
+  if (unknown >= 0.005) {
+    items.push({zh:"未知/低置信", en:"UNKNOWN", ratio:unknown, color:"#9AA39A"});
+  }
+  renderComposition(items);
+  const confidenceByClass = Object.fromEntries(
+    segments.map(s => [s.class, s.confidence])
+  );
+  const visible = segments.filter(s => s.ratio >= 0.005);
+  renderCards(visible.filter(s => byKey[s.class]).map(s => {
+    const card = byKey[s.class];
+    return {
+      zh: card.name_zh, en: card.name_en.toUpperCase(), formula: card.formula,
+      hardness: card.hardness, cleavage: card.cleavage,
+      luster: card.luster, optical: card.optical,
+      conf: confidenceByClass[s.class]
+    };
+  }));
+  const rock = data.rock;
+  renderRock(
+    rock ? rock.name : "仅矿物含量（未达定名条件）",
+    rock ? rock.confidence : 0,
+    rock ? rock.rule_trace : []
+  );
+  if (realOriginalUrl) {
+    URL.revokeObjectURL(realOriginalUrl);
+  }
+  realOriginalUrl = objectUrl;
+  realOverlayUrl = data.overlay_url || objectUrl;
+  realMaskUrl = data.mask_url || null;
+  realMode = true;
+  field.classList.add("real");
+  document.getElementById("sourceTag").textContent = "接口结果 · 训练模型";
+  document.getElementById("modeTag").textContent = "接口结果 · 模型已加载";
+  document.getElementById("ledgerNote").textContent = "含背景/未知 · 按像素占比，四舍五入";
+  document.getElementById("demoBanner").textContent =
+    "真实推理结果：模型基于实验室标注数据训练，指标仍在优化中，以报告中的交叉验证数字为准。";
+  document.getElementById("polTag").textContent = "RL 单反射光";
+  document.getElementById("fieldMetaLeft").textContent = "10× · 反射光 · 上传图";
+  finePrint.textContent =
+    "本次结果为接口真实推理输出，仅供教学辅助，不替代专业矿相鉴定；未标注的矿物与脉石计入背景/未知。";
+  applyView("overlay");
+}
+
+let analysisTimer = null;
+let analysisInFlight = false;
+
+function setBusy(busy) {
+  document.querySelectorAll(".sample").forEach(btn => { btn.disabled = busy; });
+  const fileInput = document.getElementById("file");
+  fileInput.disabled = busy;
+  const label = fileInput.closest("label");
+  if (label) {
+    label.classList.toggle("busy", busy);
+    label.setAttribute("aria-disabled", busy ? "true" : "false");
+  }
+  document.getElementById("progress").hidden = !busy;
+}
+
+function showQuality(warnings) {
+  const banner = document.getElementById("qualityBanner");
+  if (!warnings || warnings.length === 0) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  banner.textContent = "图像质量提示：" + warnings.join("；");
+}
+
+function showUploadedPreview(blob) {
+  if (realOriginalUrl) {
+    URL.revokeObjectURL(realOriginalUrl);
+  }
+  realOriginalUrl = URL.createObjectURL(blob);
+  realOverlayUrl = null;
+  realMaskUrl = null;
+  realMode = true;
+  field.classList.add("real");
+  fieldImg.src = realOriginalUrl;
+  applyView("orig");
+}
+
+function startProgress() {
+  if (analysisTimer) {
+    clearInterval(analysisTimer);
+    analysisTimer = null;
+  }
+  const started = Date.now();
+  setBusy(true);
+  status.textContent = "分析中… 0 秒（大图约 10–60 秒）";
+  analysisTimer = setInterval(() => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    status.textContent = `分析中… ${seconds} 秒（大图约 10–60 秒）`;
+  }, 1000);
+  return started;
+}
+
+function stopProgress(started, message) {
+  if (analysisTimer) {
+    clearInterval(analysisTimer);
+    analysisTimer = null;
+  }
+  setBusy(false);
+  const seconds = Math.round((Date.now() - started) / 1000);
+  status.textContent = `${message} · 用时 ${seconds} 秒`;
+}
+
+async function analyze(blob, fallbackSample) {
+  if (analysisInFlight) {
+    status.textContent = "已有分析在进行中，请稍候";
+    return;
+  }
+  analysisInFlight = true;
+  const started = startProgress();
+  const form = new FormData();
+  form.append("image", blob, "upload.jpg");
+  try {
+    const response = await fetch("/api/predict", {method: "POST", body: form});
+    if (response.status === 503) {
+      if (fallbackSample) applySample(fallbackSample);
+      else showUploadedPreview(blob);
+      stopProgress(started, "模型未加载");
+      return;
+    }
+    const data = await response.json();
+    if (!response.ok || !data.quality || !data.quality.ok) {
+      const warnings = (data && data.quality && data.quality.warnings) || [];
+      if (fallbackSample) applySample(fallbackSample);
+      else showUploadedPreview(blob);
+      showQuality(warnings);
+      stopProgress(started, warnings.length ? "质检未通过" : "接口返回异常");
+      return;
+    }
+    showQuality([]);
+    applyPrediction(data, URL.createObjectURL(blob));
+    stopProgress(started, "分析完成 · 接口结果");
+  } catch (error) {
+    if (fallbackSample) applySample(fallbackSample);
+    else showUploadedPreview(blob);
+    stopProgress(started, "接口不可用");
+  } finally {
+    analysisInFlight = false;
+  }
+}
+
+document.querySelectorAll(".sample").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    if (analysisInFlight) return;
+    const key = btn.dataset.sample;
+    applySample(key);
+    setBusy(true);
+    try {
+      const response = await fetch(btn.dataset.src);
+      const blob = await response.blob();
+      setBusy(false);
+      await analyze(blob, key);
+    } catch (error) {
+      setBusy(false);
+      status.textContent = "示例图读取失败 · 展示演示数据";
+    }
+  });
+});
+
+document.getElementById("file").addEventListener("change", event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  analyze(file, null);
+});
+
+document.getElementById("camera").addEventListener("click", () => {
+  status.textContent = "拍照入口暂未开放，请先上传光片照片";
+});
+
+document.querySelectorAll(".pol").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    document.querySelectorAll(".pol").forEach(b => b.classList.toggle("on", b === btn));
+  });
+});
+
+applySample("pyrite");
+refreshKnowledgeStatus();
+
+</script>
+</body>
+</html>
