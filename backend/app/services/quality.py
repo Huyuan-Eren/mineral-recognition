@@ -3,6 +3,8 @@ import numpy as np
 
 from backend.app.domain import QualityReport
 
+QUALITY_MAX_SIDE = 1024
+
 
 def check_quality(
     image_bgr: np.ndarray,
@@ -18,7 +20,17 @@ def check_quality(
         warnings.append(f"图像过小：{width}x{height}，建议至少 {min_side}px")
 
     gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
-    if cv2.Laplacian(gray, cv2.CV_64F).var() < blur_threshold:
+    longest = max(height, width)
+    if longest > QUALITY_MAX_SIDE:
+        scale = QUALITY_MAX_SIDE / longest
+        gray_for_blur = cv2.resize(
+            gray,
+            (max(1, round(width * scale)), max(1, round(height * scale))),
+            interpolation=cv2.INTER_AREA,
+        )
+    else:
+        gray_for_blur = gray
+    if cv2.Laplacian(gray_for_blur, cv2.CV_64F).var() < blur_threshold:
         warnings.append("图像模糊：请重新对焦")
 
     if float((gray <= dark_level).mean()) > extreme_ratio:

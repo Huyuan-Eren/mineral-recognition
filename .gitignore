@@ -89,3 +89,7 @@ docs/_print/
 
 /models/v2_*.json
 /models/class_names_v1.json
+
+/models/ore_v2_backup/
+/models/ore_v2s_delivery/
+/docs/ore-ideal-demo*.html
