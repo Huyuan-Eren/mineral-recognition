@@ -34,6 +34,9 @@ class CropDataset(Dataset):
         train: bool = True,
         center: bool = False,
         source_size: int | None = None,
+        class_balance: bool = False,
+        class_weights: np.ndarray | None = None,
+        max_coords_per_class: int = 4096,
     ):
         if len(image_paths) != len(mask_paths):
             raise ValueError("image_paths 与 mask_paths 数量不一致")
@@ -48,8 +51,12 @@ class CropDataset(Dataset):
         self.crops_per_image = 1 if center else crops_per_image
         self.foreground_prob = 0.0 if center else foreground_prob
         self.center = center
+        self.class_balance = class_balance
+        self.class_weights = class_weights
+        self.max_coords_per_class = max_coords_per_class
         self.transform = _build_crop_transform() if train and not center else None
         self._foreground: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+        self._class_coords: dict[int, dict[int, tuple[np.ndarray, np.ndarray]]] = {}
 
     def __len__(self) -> int:
         return len(self.image_paths) * self.crops_per_image
@@ -62,6 +69,51 @@ class CropDataset(Dataset):
             ys, xs = np.nonzero(mask)
             self._foreground[index] = (ys, xs)
         return self._foreground[index]
+
+    def class_coords(self, index: int) -> dict[int, tuple[np.ndarray, np.ndarray]]:
+        """Per-class pixel coordinates, capped so 16MP masks stay cacheable."""
+        if index not in self._class_coords:
+            mask = _imread(self.mask_paths[index], cv2.IMREAD_GRAYSCALE)
+            if mask is None:
+                raise FileNotFoundError(f"无法读取 {self.mask_paths[index]}")
+            flat = mask.reshape(-1)
+            order = np.argsort(flat, kind="stable")
+            sorted_values = flat[order]
+            bounds = np.searchsorted(sorted_values, np.arange(int(flat.max()) + 2))
+            coords: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+            for value in np.unique(sorted_values):
+                if value == 0:
+                    continue
+                picks = order[bounds[value] : bounds[value + 1]]
+                if picks.size > self.max_coords_per_class:
+                    picks = np.random.choice(
+                        picks, self.max_coords_per_class, replace=False
+                    )
+                ys, xs = np.unravel_index(picks, mask.shape)
+                coords[int(value)] = (ys, xs)
+            self._class_coords[index] = coords
+        return self._class_coords[index]
+
+    def _pick_foreground(self, image_index: int) -> tuple[int, int] | None:
+        if self.class_balance:
+            coords = self.class_coords(image_index)
+            if coords:
+                classes = np.fromiter(coords.keys(), dtype=np.int64)
+                weights = np.ones(len(classes), dtype=np.float64)
+                if self.class_weights is not None:
+                    weights = np.asarray(self.class_weights, dtype=np.float64)[classes]
+                weights = np.clip(weights, 1e-6, None)
+                chosen = classes[
+                    np.random.choice(len(classes), p=weights / weights.sum())
+                ]
+                ys, xs = coords[int(chosen)]
+                pick = np.random.randint(len(ys))
+                return int(ys[pick]), int(xs[pick])
+        ys, xs = self._foreground_coords(image_index)
+        if len(ys):
+            pick = np.random.randint(len(ys))
+            return int(ys[pick]), int(xs[pick])
+        return None
 
     def __getitem__(self, index: int):
         image_index = index // self.crops_per_image
@@ -90,14 +142,13 @@ class CropDataset(Dataset):
             top = max_y // 2
             left = max_x // 2
         elif np.random.random() < self.foreground_prob:
-            ys, xs = self._foreground_coords(image_index)
-            if len(ys):
-                pick = np.random.randint(len(ys))
-                top = int(np.clip(ys[pick] - source // 2, 0, max_y))
-                left = int(np.clip(xs[pick] - source // 2, 0, max_x))
-            else:
+            point = self._pick_foreground(image_index)
+            if point is None:
                 top = int(np.random.randint(max_y + 1))
                 left = int(np.random.randint(max_x + 1))
+            else:
+                top = int(np.clip(point[0] - source // 2, 0, max_y))
+                left = int(np.clip(point[1] - source // 2, 0, max_x))
         else:
             top = int(np.random.randint(max_y + 1))
             left = int(np.random.randint(max_x + 1))

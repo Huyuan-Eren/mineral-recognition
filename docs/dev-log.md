@@ -1196,7 +1196,71 @@ crop_source ≈ 512 × 原图宽度 / 部署时的 TILE_MAX_SIDE
 
 **答辩表述**：「上一版我们把训练裁剪和推理滑窗的尺度弄错了，模型在线上被拒识。按换算公式对齐后，OOF 从 0.17 提到 0.34，测试集从 0.26 提到 0.50。同样的错误我们写进了开训前检查清单，这次是清单第一次真正起作用。」
 
-### 9.24 待补章节
+### 9.24 类平衡采样 / Focal / EMA 实验与 Kaggle 环境坑（2026-12-06）
+
+**目标**：不加新数据，看稀有类能否被救起来。数据现状（统计 121 张）：磁铁矿、辉铜矿各 1 张，金/斑铜矿/闪锌矿各 4 张，其余多为 5 张，背景占 52% 像素；毒砂有 5 张、2.9% 像素却 OOF 0.000，说明瓶颈更可能在采样与损失，而不是模型容量。
+
+**代码改动**（TDD 先写测试，全量 98 项通过）：
+
+- `training/losses.py`（新）：`focal_cross_entropy`，γ=0 时严格等于加权 CE（按权重和归一）；
+- `training/ema.py`（新）：`ModelEMA`，每步 `ema = decay·ema + (1-decay)·param`，整数 buffer 直接拷贝；验证与保存都用 EMA 权重，checkpoint 格式不变，`oof_evaluate` 无需改；另有 `ema_warning(decay, steps)`，按总步数核算初始权重残留，超过 1% 返回告警文本；
+- `training/class_balance.py`：新增 `compute_image_weights`，图像权重 = 该图最稀有类的 `1/√图像数`，均值归一后截到 `[0.2, 8]`；
+- `training/crop_dataset.py`：新增 `class_balance` / `class_weights` / `max_coords_per_class`；前景采样改为「先按类权重抽类，再抽该类像素」，背景不参与；每类坐标最多缓存 4096 个（16MP mask 不再全量缓存坐标，类平衡模式反而更省内存）；
+- `training/train_seg.py`：拆出 `build_parser()`，新增 `--class-balance`、`--loss focal_dice`、`--focal-gamma`、`--ema-decay`；类平衡时改用 `WeightedRandomSampler`；启动时按 `len(train_loader) × epochs` 打印 EMA 残留告警。
+
+**实验设计**（同一 5 折、50 轮、`crop_source=1228`、OOF 2048 口径，与 9.23 基线可直接对比）：
+
+| 配置 | 采样 | 损失 | EMA |
+|---|---|---|---|
+| B | 类平衡 | CE+Dice | 关 |
+| C | 关 | Focal+Dice | 0.999 |
+| D | 类平衡 | Focal+Dice | 0.999 |
+
+判定标准：看 OOF 的 per-class IoU（毒砂/自然铜/自然金/磁铁矿/辉铜矿是否脱离 0）；mIoU 差异 <2–3 点视为折间噪声（验证集只有 18 张）。测试集不动。基线：`models/ore_v2s_delivery/ore_v2s_oof_2048.json`（OOF mIoU 0.340）。
+
+**结果（OOF，103 张，2048 口径）**：
+
+| 配置 | mIoU | 像素准确率 | 结论 |
+|---|---|---|---|
+| 基线 ore_v2s | 0.340 | 0.732 | — |
+| B（类平衡） | **0.390** | **0.749** | 采纳并部署 |
+| C（Focal + EMA 0.999） | 0.134 | 0.536 | 作废，见下 |
+| D（组合） | — | — | 未跑完即中止 |
+
+- B 的关键变化：毒砂 0.000 → 0.527、辉铋矿 0.220 → 0.638、自然铋 0.515 → 0.698、辉钼矿 0.196 → 0.310、闪锌矿 0.394 → 0.466、孔雀石 0.454 → 0.559；代价是斑铜矿 0.739 → 0.467、方铅矿 0.486 → 0.419、黄铁矿 0.200 → 0.097；磁铁矿、辉铜矿仍为 0（各只有 1 张图）。**毒砂从 0 到 0.527 证明它之前不是标注问题，而是采样问题。**
+- C 作废原因：每折只有 43 步 × 50 轮 ≈ 2150 步，`0.999^2150 ≈ 11.6%`，保存下来的 EMA 权重里仍掺着约 12% 的初始随机解码器权重，checkpoint 本身被污染，**不能当作 Focal 的结论**。D 配的是同一个 decay，因此中止，没有继续烧 GPU。
+- 修复：`training/ema.py` 的 `ema_warning` + `train_seg.py` 启动告警（见上）。
+
+**部署（B）**：
+
+- ONNX 一致性 5 折全过：随机 max_abs_diff ≤ 2.96e-04、真实图 max_abs_diff ≤ 3.46e-03、max_rel_diff ≤ 2.48e-04、argmax 差异比例 ≤ 9.92e-06；
+- 测试集（18 张，本方案唯一一次）：mIoU 0.501（v2s 0.496）、像素准确率 0.942（0.920）、实际出现类别 mIoU 0.846（0.796）；黄铁矿 0.592 → 0.894、毒砂 0.769 → 0.914、黝铜矿 0.796 → 0.873、雌黄 0.571 → 0.667，孔雀石 0.971 → 0.920 略降；
+- `models/ore/ensemble/` 已替换为 B 的五折 ONNX，旧版备份在 `models/ore_v2s_backup/`；类别表与 `data/processed_ore/class_names.json` 一致（23 类），后端无需改代码，重启 `start_ore.cmd` 即生效；
+- 线上实测：`004-01p` 孔雀石 99.7% / 未知 1.5% / 11.2s；`009-01p` 斑铜矿 31.9%、辉铜矿 11.2%、未知 15.2%；`025-01p` 磁铁矿 38.2%、未知 55.8%（仍触发 OOD）。
+
+**踩坑（Kaggle 环境）**：
+
+1. **新 Notebook 必须先装依赖**：Kaggle 镜像不预装 `segmentation_models_pytorch`，直接跑训练会 `ModuleNotFoundError: No module named 'segmentation_models_pytorch'`。开训前先跑 `!pip install -q segmentation-models-pytorch albumentations onnx onnxruntime`；
+2. **Internet 必须打开**：pip 装包和 ImageNet 预训练 encoder 权重下载都要联网，关着会在 `build_model` 阶段失败；
+3. **每次新会话都要重装**：装的是内核 site-packages，不随 `/kaggle/working` 持久化；
+4. **别同时挂载新旧数据集**：工程根目录靠 `rglob('class_sets/ore_v2.json')` 自动探测，同时挂旧 bundle 可能命中旧代码（缺 `losses.py` / `ema.py`）。Cell 1 必须断言 `(DST/'training/losses.py').exists()` 且 mask 数为 121；
+5. **训练用 `subprocess` + `sys.executable`**：与内核同一环境，装完依赖即可用；已完成的 fold 先 `torch.load` 校验再跳过，可断点续跑；
+6. **长实验拆 Commit**：3 配置 × 5 折 × 50 轮约 4–7 小时，逼近 12 小时上限时先跑 B+C，D 单独再跑一次；
+7. **T4 上实测约 1 小时/折**：3 配置 × 5 折 × 50 轮撑爆 12 小时上限（exit code 137，被强杀），上面第 6 条的估算是错的，长实验必须拆 Commit；
+8. **超时后 `/kaggle/working` 不保留**：续跑前先确认 Notebook 的 Persistence 含 Files；否则要把上一版 Output 另存为数据集、挂载后拷回 `/kaggle/working`，再靠 Cell 2 的 `torch.load` 校验跳过已完成的折；
+9. **OOF 评测在本地跑即可**：CPU 上 103 张 2048 滑窗约 6 分钟/配置，不占 GPU 配额。命令：`python -m training.oof_evaluate --checkpoints <dir> --kfold-dir data/processed_ore/kfold --class-names data/processed_ore/class_names.json --max-side 2048 --out <json>`。
+
+**Kaggle 开训前检查清单**：
+
+- [ ] Internet on；
+- [ ] 已跑 pip 安装 cell，`torch.cuda.is_available()` 为 `True`；
+- [ ] Cell 1 断言通过（`losses.py` / `ema.py` 存在、masks = 121）；
+- [ ] 只挂载本次的 bundle；
+- [ ] `crop_source=1228` 与 `TILE_MAX_SIDE=2048` 对齐（沿用 9.22 清单）；
+- [ ] 输出按配置隔离（`checkpoints_B/C/D`、OOF JSON 按配置命名），避免覆盖上一轮结果；
+- [ ] 用 EMA 时核算初始权重残留 `decay^steps`（`steps` = 每轮步数 × epochs），超过 1% 就降低 decay 或直接关掉 EMA。
+
+### 9.25 待补章节
 
 | 章节 | 触发条件 | 将回答的问题 |
 |---|---|---|
@@ -1207,6 +1271,7 @@ crop_source ≈ 512 × 原图宽度 / 部署时的 TILE_MAX_SIDE
 | 金属线弱类补数据 | 同学补拍磁铁矿/辉铜矿/毒砂/自然铜 | 弱类 IoU 能否从 0 起步 |
 | 金属知识库核对 | 同学反馈后 | 17 条新增矿物的反射率等字段是否准确 |
 | 初审复盘 | 12-08 之后 | 现场问题、评委追问、改进项 |
+| Focal 单独验证 | GPU 配额允许时 | 类平衡之上 Focal 是否还有增量（需在不带 EMA 的前提下重跑 C/D′） |
 
 ---
 

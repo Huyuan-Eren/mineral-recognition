@@ -96,3 +96,89 @@ def test_source_size_resizes_crop_to_model_input(tmp_path):
     assert image_tensor.shape == (3, 128, 128)
     assert mask_tensor.shape == (128, 128)
     assert float((mask_tensor == 6).float().mean()) > 0.5
+
+
+def _rare_class_pair(tmp_path):
+    mask = np.zeros((800, 800), dtype=np.uint8)
+    mask[0:700, :] = 1
+    mask[750:780, 10:40] = 5
+    image = np.zeros((800, 800, 3), dtype=np.uint8)
+    return _write_pair(tmp_path, image, mask)
+
+
+def test_class_balance_oversamples_rare_class(tmp_path):
+    image_path, mask_path = _rare_class_pair(tmp_path)
+    weights = np.ones(23, dtype=np.float32)
+    weights[5] = 50.0
+
+    balanced = CropDataset(
+        [image_path],
+        [mask_path],
+        size=128,
+        crops_per_image=200,
+        foreground_prob=1.0,
+        train=False,
+        class_balance=True,
+        class_weights=weights,
+    )
+    uniform = CropDataset(
+        [image_path],
+        [mask_path],
+        size=128,
+        crops_per_image=200,
+        foreground_prob=1.0,
+        train=False,
+    )
+
+    balanced_hits = sum(
+        int((balanced[index][1] == 5).any()) for index in range(len(balanced))
+    )
+    uniform_hits = sum(
+        int((uniform[index][1] == 5).any()) for index in range(len(uniform))
+    )
+
+    assert balanced_hits >= 0.8 * len(balanced)
+    assert uniform_hits <= 0.1 * len(uniform)
+
+
+def test_class_balance_never_centres_on_background(tmp_path):
+    mask = np.zeros((800, 800), dtype=np.uint8)
+    mask[750:780, 10:40] = 3
+    image = np.zeros((800, 800, 3), dtype=np.uint8)
+    image_path, mask_path = _write_pair(tmp_path, image, mask)
+    weights = np.ones(23, dtype=np.float32)
+    weights[0] = 1000.0
+
+    dataset = CropDataset(
+        [image_path],
+        [mask_path],
+        size=128,
+        crops_per_image=50,
+        foreground_prob=1.0,
+        train=False,
+        class_balance=True,
+        class_weights=weights,
+    )
+
+    assert all(
+        int((dataset[index][1] == 3).any()) for index in range(len(dataset))
+    )
+
+
+def test_class_coords_are_capped(tmp_path):
+    mask = np.ones((500, 500), dtype=np.uint8)
+    image = np.zeros((500, 500, 3), dtype=np.uint8)
+    image_path, mask_path = _write_pair(tmp_path, image, mask)
+
+    dataset = CropDataset(
+        [image_path],
+        [mask_path],
+        size=128,
+        train=False,
+        class_balance=True,
+        class_weights=np.ones(23, dtype=np.float32),
+        max_coords_per_class=1024,
+    )
+
+    ys, _ = dataset.class_coords(0)[1]
+    assert len(ys) == 1024
